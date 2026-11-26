@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <rect width="960" height="500" rx="18" fill="#fffaf3"/>
+  <text x="480" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#2a2034">3D 라운지 — 무대 세트에 진짜 TV를 끼워 넣기</text>
+
+  <!-- 아래층: 유튜브 -->
+  <g transform="translate(70,290) skewX(-28)">
+    <rect width="380" height="150" rx="12" fill="#1d1730"/>
+    <rect x="110" y="28" width="160" height="90" rx="4" fill="#ff4d4d"/>
+    <path d="M178,56 L178,90 L208,73 z" fill="#fff"/>
+  </g>
+  <text x="70" y="470" font-size="14" font-weight="800" fill="#2a2034">아래층 · 진짜 유튜브 플레이어</text>
+  <text x="290" y="470" font-size="13" fill="#7a6e8a">(HTML을 3D 위치에 맞춰 기울임 · CSS3D)</text>
+
+  <!-- 위층: 3D + 구멍 -->
+  <g transform="translate(70,90) skewX(-28)">
+    <rect width="380" height="150" rx="12" fill="#5b4670" fill-opacity="0.92"/>
+    <rect x="110" y="28" width="160" height="90" rx="4" fill="#fffaf3" stroke="#2a2034" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <circle cx="60" cy="122" r="13" fill="#c59bff"/><circle cx="320" cy="122" r="13" fill="#8ab4ff"/>
+    <ellipse cx="190" cy="138" rx="140" ry="8" fill="#ffb86b" fill-opacity="0.6"/>
+  </g>
+  <text x="70" y="78" font-size="14" font-weight="800" fill="#2a2034">위층 · three.js 3D</text>
+  <text x="210" y="78" font-size="13" fill="#7a6e8a">(바닥·쿠션·아바타·말풍선, 화면 자리만 투명한 구멍)</text>
+  <path d="M221,163 L221,363" stroke="#2a2034" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <text x="236" y="268" font-size="13" font-weight="700" fill="#4a3f5c">↕ 구멍으로 아래층이 비쳐 보여요</text>
+
+  <!-- = 결과 -->
+  <text x="560" y="270" font-size="40" font-weight="800" fill="#c9b8e8">=</text>
+  <g transform="translate(620,130)">
+    <rect width="290" height="230" rx="16" fill="#1d1730"/>
+    <circle cx="40" cy="20" r="2" fill="#fff"/><circle cx="120" cy="34" r="1.5" fill="#fff"/><circle cx="250" cy="18" r="2" fill="#fff"/>
+    <rect x="65" y="40" width="160" height="92" rx="4" fill="#2a2034"/>
+    <rect x="71" y="46" width="148" height="80" rx="2" fill="#ff4d4d"/>
+    <path d="M136,70 L136,102 L164,86 z" fill="#fff"/>
+    <ellipse cx="145" cy="200" rx="130" ry="18" fill="#4a3358"/>
+    <ellipse cx="110" cy="182" rx="15" ry="22" fill="#8ab4ff"/><circle cx="110" cy="152" r="13" fill="#e6efff"/>
+    <ellipse cx="180" cy="182" rx="15" ry="22" fill="#c59bff"/><circle cx="180" cy="152" r="13" fill="#f2e8ff"/>
+    <rect x="150" y="112" width="96" height="26" rx="13" fill="#fffaf2"/>
+    <text x="198" y="130" text-anchor="middle" font-size="12" fill="#2a2034">나비 나온다!</text>
+  </g>
+  <text x="765" y="390" text-anchor="middle" font-size="14" font-weight="800" fill="#2a2034">화면에 보이는 모습</text>
+  <text x="765" y="412" text-anchor="middle" font-size="12.5" fill="#7a6e8a">아바타·말풍선이 화면 앞을 가려서</text>
+  <text x="765" y="430" text-anchor="middle" font-size="12.5" fill="#7a6e8a">진짜 TV가 방 안에 있는 것처럼 보여요</text>
+</svg>

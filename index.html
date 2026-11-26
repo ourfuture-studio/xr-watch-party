@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>같이 보는 방</title>
+<meta name="description" content="유튜브를 함께 보며 대화·음성·기록을 나누는 3D 라운지 프로토타입">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#0f0d18; --panel:#16131f; --panel-2:#1f1a2b; --line:#2e2740;
+  --text:#f3eefc; --muted:#a89cc0; --accent:#ffb86b; --accent-2:#7be0c3; --pink:#ff7aa8; --blue:#8ab4ff;
+  --radius:16px; --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#120f1c;min-width:0}
+.logo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.logo small{color:var(--muted);font-size:11px}
+.logo b{font-size:17px;white-space:nowrap}
+.logo b span{color:var(--accent)}
+#people{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px}
+.person{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.person i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.person.me{border-color:var(--accent)}
+.hbtn{border:1px solid var(--line);background:var(--panel-2);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.hbtn:hover{border-color:var(--accent)}
+#conn{font-size:12px;color:var(--accent-2);white-space:nowrap}
+#conn.off{color:var(--pink)}
+
+main{display:grid;grid-template-columns:1fr 370px;min-height:0}
+#stage{position:relative;overflow:hidden;min-height:0;background:#0b0912}
+#css,#gl{position:absolute;inset:0}
+#gl{pointer-events:none;z-index:1}
+#gl canvas{width:100%!important;height:100%!important;display:block}
+#css>div{touch-action:none}
+.screen{width:1280px;height:720px;background:#05040a;position:relative;overflow:hidden;border-radius:6px}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(80% 80% at 50% 40%,#2a2140,#0b0912);text-align:center;padding:60px}
+.placeholder h2{font-size:64px;margin:0;font-weight:800}
+.placeholder p{font-size:30px;margin:0;color:#c9bde2}
+.placeholder form{display:flex;gap:14px;width:900px;max-width:100%}
+.placeholder input{flex:1;font-size:28px;padding:18px 24px;border-radius:16px;border:2px solid #4a3f66;background:#120f1c}
+.placeholder button{font-size:28px;font-weight:800;padding:18px 30px;border-radius:16px;border:0;background:var(--accent);color:#2a1600}
+.placeholder .samples{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.placeholder .samples button{background:#2a2140;color:#e9defc;font-size:22px;font-weight:600;padding:12px 20px}
+
+.toolbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;gap:6px;align-items:center;background:rgba(18,15,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:6px;border-radius:16px;max-width:calc(100% - 24px);overflow-x:auto}
+.tb{border:0;background:transparent;padding:9px 12px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{background:var(--panel-2)}
+.tb[aria-pressed="true"]{background:var(--accent);color:#2a1600}
+.tb.live[aria-pressed="true"]{background:var(--pink);color:#2a0012}
+.sep{width:1px;height:22px;background:var(--line);flex:none}
+.emoji{border:0;background:transparent;font-size:20px;padding:6px 6px;border-radius:10px}
+.emoji:hover{background:var(--panel-2);transform:scale(1.15)}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-10px);z-index:3;background:rgba(18,15,28,.9);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dict{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:2;background:rgba(255,122,168,.14);border:1px solid rgba(255,122,168,.5);color:#ffd5e4;padding:8px 14px;border-radius:12px;font-size:14px;display:none;max-width:calc(100% - 24px)}
+.dict.on{display:block}
+
+aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.tabs{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--panel-2);color:var(--text)}
+.pane{display:none;min-height:0;grid-template-rows:1fr auto}
+.pane.on{display:grid}
+.scroll{overflow-y:auto;padding:12px 14px;min-height:0}
+.msg{margin:0 0 12px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.who{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.who i{width:10px;height:10px;border-radius:50%}
+.who b{color:var(--text);font-size:13.5px}
+.bubble{margin-top:4px;background:var(--panel-2);border:1px solid var(--line);padding:9px 12px;border-radius:4px 14px 14px 14px;font-size:14.5px;line-height:1.55;word-break:break-word;display:inline-block;max-width:100%}
+.msg.mine{text-align:right}
+.msg.mine .who{justify-content:flex-end}
+.msg.mine .bubble{background:#3a2a1a;border-color:#5a4024;border-radius:14px 4px 14px 14px;text-align:left}
+.vt{border:1px solid var(--line);background:transparent;color:var(--accent);font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px}
+.vt:hover{border-color:var(--accent)}
+.sys{text-align:center;color:var(--muted);font-size:12.5px;margin:10px 0}
+.sys span{background:var(--panel-2);padding:3px 10px;border-radius:999px}
+.linkcard{display:flex;gap:8px;align-items:center;margin-top:6px}
+.linkcard a{color:var(--blue);font-size:13px;word-break:break-all}
+.composer{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
+.composer input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.send{border:0;background:var(--accent);color:#2a1600;font-weight:800;border-radius:12px;padding:0 14px}
+.ic{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:0 11px;font-size:16px}
+.ic[aria-pressed="true"]{background:var(--pink);border-color:transparent}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.row h3{margin:0;font-size:15px}
+.chip{border:1px solid var(--line);background:var(--panel-2);padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stats div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}
+.stats small{color:var(--muted);font-size:11.5px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+.tl div{position:relative;font-size:13px;line-height:1.5;margin-bottom:9px;color:#d8cfea}
+.tl div::before{content:"";position:absolute;left:-17px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--c,var(--line))}
+.tl time{color:var(--muted);font-size:11.5px;margin-right:6px}
+.tl .note{background:rgba(123,224,195,.08);border:1px solid rgba(123,224,195,.3);border-radius:10px;padding:6px 9px}
+.vids{display:grid;gap:8px}
+.vid{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:left}
+.vid:hover{border-color:var(--accent)}
+.vid img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#000}
+.vid span{font-size:13px;line-height:1.4}
+.vid small{display:block;color:var(--muted);font-size:11.5px}
+.help{color:var(--muted);font-size:13px;line-height:1.65}
+.help b{color:var(--text)}
+
+#join{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(100% 80% at 50% 0%,#2a1f3d 0%,#0f0d18 70%)}
+.jcard{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.jcard h1{margin:6px 0 4px;font-size:28px}
+.jcard h1 span{color:var(--accent)}
+.jcard p{margin:0 0 18px;color:var(--muted);line-height:1.6;font-size:14.5px}
+.jcard label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.jcard input{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.colors button[aria-pressed="true"]{border-color:#fff}
+.jcard{max-height:calc(100dvh - 32px);overflow-y:auto}
+.rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:228px;overflow-y:auto;overflow-x:hidden}
+.rooms .help{margin:0;font-size:13px}
+.room{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.room:hover{border-color:#5a4c78}
+.room[aria-pressed="true"]{border-color:var(--accent);background:#2a2034}
+.room .ico{font-size:20px}
+.room b{display:block;font-size:15px}
+.room small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .cnt{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.room .cnt.live{color:var(--accent-2)}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideas button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--muted)}
+.ideas button:hover{color:var(--text);border-color:var(--accent)}
+.go{width:100%;margin-top:22px;border:0;background:var(--accent);color:#2a1600;font-weight:800;font-size:17px;padding:14px;border-radius:14px}
+.tip{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(5,4,10,.7);padding:16px}
+.modal.on{display:grid}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.mcard h3{margin:0 0 12px}
+.mcard img{width:100%;border-radius:12px;display:block}
+.mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mbtn{border:1px solid var(--line);background:var(--panel-2);padding:10px 16px;border-radius:12px;font-weight:700}
+.mbtn.primary{background:var(--accent);color:#2a1600;border-color:transparent}
+#qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+#qr img,#qr canvas{display:block;width:220px!important;height:220px!important}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all;color:#e2d7ff}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  main{grid-template-columns:1fr}
+  #stage{height:56dvh;min-height:340px}
+  aside{border-left:0;border-top:1px solid var(--line);height:70dvh}
+  header{flex-wrap:wrap}
+  #people{order:3;flex-basis:100%}
+  .tb .lbl{display:none}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="join">
+  <form class="jcard" id="joinForm">
+    <small style="color:var(--muted)">ourfuture studio · XR 샘플</small>
+    <h1>같이 보는 <span>방</span></h1>
+    <p>유튜브를 함께 보면서 이야기하는 작은 라운지예요. 대화와 메모는 기록으로 남고, 원하면 목소리로도 이야기할 수 있어요.</p>
+    <label for="jName">내 이름</label>
+    <input id="jName" maxlength="16" required placeholder="예: 별빛">
+    <label>내 색</label>
+    <div class="colors" id="jColors"></div>
+    <label>방 고르기</label>
+    <div class="rooms" id="jRooms"><p class="help">방 목록을 불러오는 중…</p></div>
+    <label for="jRoom">또는 새 방 만들기</label>
+    <input id="jRoom" maxlength="30" placeholder="방 이름 (한글·영문·숫자)">
+    <div class="ideas" id="jIdeas">
+      <button type="button" data-idea="음악감상">🎵 음악감상</button>
+      <button type="button" data-idea="명상">🧘 명상</button>
+      <button type="button" data-idea="같이공부">📚 같이공부</button>
+      <button type="button" data-idea="게임방송">🎮 게임방송</button>
+      <button type="button" data-idea="영화의밤">🍿 영화의밤</button>
+    </div>
+    <button class="go" type="submit">입장하기</button>
+    <div class="tip">🎧 이어폰을 쓰면 영상 소리가 마이크로 다시 들어가지 않아요.<br>마이크는 들어간 뒤 원할 때만 켜요.</div>
+  </form>
+</div>
+
+<div class="app">
+  <header>
+    <div class="logo"><small>ourfuture studio</small><b>같이 보는 <span>방</span> · <span id="roomName"></span></b></div>
+    <div id="people"></div>
+    <span id="conn">● 연결됨</span>
+    <button class="hbtn" id="inviteBtn">🔗 초대</button>
+    <button class="hbtn" id="leaveBtn">🚪 방 바꾸기</button>
+  </header>
+  <main>
+    <section id="stage">
+      <div id="css"></div>
+      <div id="gl"></div>
+      <div class="toast" id="toast"></div>
+      <div class="dict" id="dict"></div>
+      <div class="toolbar">
+        <button class="tb live" id="micBtn" aria-pressed="false">🎙️ <span class="lbl">음성 대화</span></button>
+        <button class="tb" id="sttBtn" aria-pressed="false">🗣️ <span class="lbl">받아쓰기</span></button>
+        <span class="sep"></span>
+        <button class="emoji" data-emoji="👏" aria-label="박수">👏</button>
+        <button class="emoji" data-emoji="😂" aria-label="웃음">😂</button>
+        <button class="emoji" data-emoji="❤️" aria-label="하트">❤️</button>
+        <button class="emoji" data-emoji="😮" aria-label="놀람">😮</button>
+        <button class="emoji" data-emoji="🔥" aria-label="불꽃">🔥</button>
+        <span class="sep"></span>
+        <button class="tb" id="shotBtn">📸 <span class="lbl">인증샷</span></button>
+      </div>
+    </section>
+    <aside>
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="chat" aria-selected="true">💬 대화</button>
+        <button class="tab" role="tab" data-tab="rec" aria-selected="false">📝 기록</button>
+        <button class="tab" role="tab" data-tab="vid" aria-selected="false">📺 영상</button>
+      </nav>
+      <div>
+        <section class="pane on" id="pane-chat" style="height:100%">
+          <div class="scroll" id="chatList"></div>
+          <form class="composer" id="chatForm">
+            <button type="button" class="ic" id="ttsBtn" aria-pressed="false" title="다른 사람 말 읽어 주기">🔊</button>
+            <input id="chatInput" maxlength="500" placeholder="메시지 입력…" autocomplete="off">
+            <button class="send" type="submit">보내기</button>
+          </form>
+        </section>
+        <section class="pane" id="pane-rec" style="height:100%">
+          <div class="scroll">
+            <div class="row"><h3>오늘의 기록</h3><button class="chip" id="mdBtn">⬇ 기록 내려받기 (.md)</button></div>
+            <div class="stats" id="stats"></div>
+            <div class="tl" id="timeline"></div>
+          </div>
+          <form class="composer" id="noteForm">
+            <input id="noteInput" maxlength="500" placeholder="📝 이 장면 메모 (영상 시간이 함께 저장돼요)" autocomplete="off">
+            <button class="send" type="submit">남기기</button>
+          </form>
+        </section>
+        <section class="pane" id="pane-vid" style="height:100%">
+          <div class="scroll">
+            <div class="row"><h3>함께 볼 영상</h3><button class="chip" id="syncBtn">⟳ 다시 맞추기</button></div>
+            <form class="composer" id="urlForm" style="padding:0;border:0;margin-bottom:10px">
+              <input id="urlInput" placeholder="유튜브 링크나 웹 주소 붙여넣기">
+              <button class="send" type="submit">함께 보기</button>
+            </form>
+            <p class="help">누군가 재생·멈춤·건너뛰기를 하면 모두의 화면이 같이 움직여요. <b>유튜브</b>는 가운데 큰 화면에서 재생되고, <b>다른 웹 주소</b>는 대화창에 “같이 보기 링크”로 올라가요(대부분의 사이트는 다른 페이지 안에 띄우는 것을 막아 두었어요).</p>
+            <div class="row" style="margin-top:16px"><h3>이 방에서 본 영상</h3></div>
+            <div class="vids" id="vidList"><p class="help">아직 없어요.</p></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="shotModal"><div class="mcard">
+  <h3>📸 인증샷</h3>
+  <img id="shotImg" alt="같이 보는 방 인증샷">
+  <p class="help" id="shotNote"></p>
+  <div class="mrow"><button class="mbtn" data-close>닫기</button><a class="mbtn primary" id="shotSave" download="같이보는방.png">저장하기</a></div>
+</div></div>
+<div class="modal" id="inviteModal"><div class="mcard" style="width:min(420px,100%);text-align:center">
+  <h3>🔗 친구 초대</h3>
+  <div id="qr"></div>
+  <p class="mono" id="inviteUrl"></p>
+  <p class="help">같은 와이파이에 있는 폰으로 QR을 찍으면 이 방으로 들어와요. 처음 한 번 “안전하지 않음” 경고가 나오면 계속 진행하면 돼요.</p>
+  <div class="mrow" style="justify-content:center"><button class="mbtn" id="copyBtn">주소 복사</button><button class="mbtn primary" data-close>닫기</button></div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = ts => { const d = new Date(ts * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const mmss = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
+
+const COLORS = ['#ffb86b', '#ff7aa8', '#8ab4ff', '#7be0c3', '#c59bff', '#ffd95e', '#ff8f6b', '#9fe07b'];
+// 접속 id는 창(탭)마다 따로: 같은 PC에서 창 두 개로 들어와도 다른 사람이 된다
+const tabId = (() => { try { return sessionStorage.getItem('wp-id'); } catch { return null; } })() || uid();
+try { sessionStorage.setItem('wp-id', tabId); } catch {}
+const me = { id: tabId, name: '', color: '' };
+let roomName = new URLSearchParams(location.search).get('room') || store.get('wp-room') || 'lounge';
+
+/* ───────── 3D 라운지 ───────── */
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('#gl').appendChild(renderer.domElement);
+const cssRenderer = new CSS3DRenderer();
+$('#css').appendChild(cssRenderer.domElement);
+
+const scene = new THREE.Scene();
+const cssScene = new THREE.Scene();
+const BG = new THREE.Color('#130f20');
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 12, 30);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 80);
+camera.position.set(0, 3.1, 6.4);
+const controls = new OrbitControls(camera, cssRenderer.domElement);
+controls.target.set(0, 1.55, -1.6);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 3;
+controls.maxDistance = 11;
+controls.minPolarAngle = Math.PI * 0.25;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minAzimuthAngle = -Math.PI * 0.35;
+controls.maxAzimuthAngle = Math.PI * 0.35;
+
+scene.add(new THREE.HemisphereLight(0xffd9b8, 0x2a1f40, 0.75));
+const key = new THREE.DirectionalLight(0xffe2c4, 1.1);
+key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 25 });
+key.shadow.bias = -0.0004;
+scene.add(key);
+
+const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
+const add = (parent, geo, mat, x = 0, y = 0, z = 0, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = shadow; parent.add(m); return m; };
+
+// 바닥·러그
+const floor = add(scene, new THREE.CircleGeometry(14, 96), std(0x2a2033, { roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2;
+const rug = add(scene, new THREE.CircleGeometry(4.6, 96), std(0x4a3358, { roughness: 1 }), 0, 0.006, 1.2);
+rug.rotation.x = -Math.PI / 2;
+const rugEdge = add(scene, new THREE.RingGeometry(4.45, 4.6, 96), std(0xffb86b, { roughness: 1 }), 0, 0.008, 1.2, false);
+rugEdge.rotation.x = -Math.PI / 2;
+
+// 큰 화면 (유튜브는 CSS3D 층에서 보이고, 3D 쪽은 그 자리에 구멍을 낸다)
+const SW = 5.2, SH = SW * 9 / 16, SY = 2.25, SZ = -2.6;
+const frame = add(scene, new THREE.BoxGeometry(SW + 0.24, SH + 0.24, 0.12), std(0x1a1524, { roughness: 0.4, metalness: 0.4 }), 0, SY, SZ - 0.07);
+const glow = add(scene, new THREE.RingGeometry(SW * 0.56, SW * 0.72, 64), new THREE.MeshBasicMaterial({ color: 0xffb86b, transparent: true, opacity: 0.05 }), 0, SY, SZ - 0.14, false);
+glow.scale.y = SH / SW * 1.35;
+const hole = add(scene, new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending, side: THREE.DoubleSide }), 0, SY, SZ, false);
+add(scene, new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), std(0x1a1524), -1.2, (SY - SH / 2) / 2, SZ - 0.1);
+add(scene, new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), std(0x1a1524), 1.2, (SY - SH / 2) / 2, SZ - 0.1);
+const screenEl = document.createElement('div');
+screenEl.className = 'screen';
+screenEl.innerHTML = `<div id="yt"></div>
+  <div class="placeholder" id="placeholder">
+    <h2>무엇을 같이 볼까요?</h2>
+    <p>유튜브 링크를 붙여넣으면 모두의 화면에서 함께 재생돼요</p>
+    <form id="screenForm"><input id="screenInput" placeholder="https://youtu.be/…"><button>함께 보기</button></form>
+  </div>`;
+const screenObj = new CSS3DObject(screenEl);
+screenObj.position.set(0, SY, SZ);
+screenObj.scale.setScalar(SW / 1280);
+cssScene.add(screenObj);
+
+// 좌석 (반원으로 8자리, 화면을 바라봄)
+const SEATS = 8;
+const SLOT = [3, 4, 2, 5, 1, 6, 0, 7]; // 가운데 자리부터 채운다
+const seatPos = i => { const a = THREE.MathUtils.degToRad(-52 + SLOT[i] * (104 / (SEATS - 1))); return new THREE.Vector3(Math.sin(a) * 4.0, 0, SZ + 0.6 + Math.cos(a) * 4.0); };
+const seatMeshes = [];
+for (let i = 0; i < SEATS; i++) {
+  const p = seatPos(i);
+  const bag = add(scene, new THREE.SphereGeometry(0.42, 32, 20), std(0x5b4670, { roughness: 0.95 }), p.x, 0.22, p.z);
+  bag.scale.set(1, 0.55, 1);
+  seatMeshes.push(bag);
+}
+
+// 장식: 화분, 스탠드, 줄 조명, 별
+function plant(x, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
+  add(g, new THREE.CylinderGeometry(0.28, 0.22, 0.5, 24), std(0xc8734d), 0, 0.25, 0);
+  [[0, 0.75, 0, 0.38], [0.18, 1.0, 0.05, 0.3], [-0.16, 1.05, -0.04, 0.28], [0.02, 1.28, 0, 0.24]].forEach(([px, py, pz, r]) =>
+    add(g, new THREE.IcosahedronGeometry(r, 0), std(0x3f9d63, { flatShading: true }), px, py, pz));
+}
+plant(-3.9, -2.2, 1.1); plant(3.9, -2.2, 1.0); plant(-5.2, 2.6, 0.9);
+function lamp(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  add(g, new THREE.CylinderGeometry(0.18, 0.22, 0.05, 24), std(0x2a2234), 0, 0.025, 0);
+  add(g, new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), std(0x2a2234), 0, 0.87, 0);
+  add(g, new THREE.CylinderGeometry(0.2, 0.32, 0.36, 32, 1, true), std(0xffe3bd, { emissive: 0xffb86b, emissiveIntensity: 0.9, side: THREE.DoubleSide }), 0, 1.82, 0, false);
+  const l = new THREE.PointLight(0xffb86b, 6, 6, 1.6); l.position.set(0, 1.7, 0); g.add(l);
+}
+lamp(-4.6, 0.4); lamp(4.6, 0.4);
+const bulbs = [];
+for (const side of [-1, 1]) {
+  for (let i = 0; i <= 14; i++) {
+    const u = i / 14, x = side * (3.2 + u * 2.6), z = -2.4 + u * 5.2, y = 4.1 - Math.sin(u * Math.PI) * 0.7;
+    const b = add(scene, new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshBasicMaterial({ color: [0xffd27a, 0xff9fc2, 0x9fd8ff][i % 3] }), x, y, z, false);
+    bulbs.push(b);
+  }
+}
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(600 * 3);
+for (let i = 0; i < 600; i++) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 8; starPos.set([Math.cos(a) * r, 3 + Math.random() * 14, Math.sin(a) * r], i * 3); }
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff1d6, size: 0.06, transparent: true, opacity: 0.8, fog: false })));
+
+/* 캔버스 글자 스프라이트 */
+const FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function spriteFrom(canvas, height) {
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, toneMapped: false, fog: false }));
+  s.scale.set(height * canvas.width / canvas.height, height, 1);
+  return s;
+}
+function makeLabel(text, color) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = `700 40px ${FONT}`;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + 64; c.width = w; c.height = 72;
+  x.font = font; x.fillStyle = 'rgba(19,15,32,.82)'; x.beginPath(); x.roundRect(2, 2, w - 4, 68, 34); x.fill();
+  x.fillStyle = color; x.beginPath(); x.arc(30, 36, 9, 0, 7); x.fill();
+  x.fillStyle = '#f3eefc'; x.textBaseline = 'middle'; x.fillText(text, 48, 38);
+  return spriteFrom(c, 0.2);
+}
+function makeBubble(text) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = `500 34px ${FONT}`, maxW = 420;
+  x.font = font;
+  const lines = []; let line = '';
+  for (const ch of text) { if (x.measureText(line + ch).width > maxW) { lines.push(line); line = ch; if (lines.length === 3) break; } else line += ch; }
+  if (lines.length < 3 && line) lines.push(line);
+  if (lines.length === 3 && lines.join('').length < text.length) lines[2] = lines[2].slice(0, -1) + '…';
+  const w = Math.min(maxW, Math.max(...lines.map(l => x.measureText(l).width))) + 52, h = lines.length * 46 + 34;
+  c.width = w; c.height = h + 22;
+  x.font = font; x.fillStyle = '#fffaf2'; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill();
+  x.beginPath(); x.moveTo(w / 2 - 16, h - 1); x.lineTo(w / 2, h + 20); x.lineTo(w / 2 + 16, h - 1); x.fill();
+  x.fillStyle = '#2a2034'; x.textBaseline = 'top'; lines.forEach((l, i) => x.fillText(l, 26, 20 + i * 46));
+  return spriteFrom(c, 0.0038 * c.height);
+}
+function makeEmoji(e) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); x.font = `96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70);
+  return spriteFrom(c, 0.5);
+}
+
+/* 아바타 */
+const members = new Map(); // id -> {info, av}
+const screenCenter = new THREE.Vector3(0, SY, SZ);
+function buildAvatar(m) {
+  const g = new THREE.Group();
+  const p = seatPos(m.seat); g.position.copy(p);
+  g.lookAt(screenCenter.x, 0, screenCenter.z);
+  const col = new THREE.Color(m.color);
+  const body = add(g, new THREE.CapsuleGeometry(0.24, 0.34, 8, 20), std(col, { roughness: 0.6 }), 0, 0.68, 0);
+  const headG = new THREE.Group(); headG.position.y = 1.17; g.add(headG);
+  add(headG, new THREE.SphereGeometry(0.23, 32, 20), std(col.clone().lerp(new THREE.Color('#fff4e6'), 0.6), { roughness: 0.55 }));
+  const eye = std(0x2a2034, { roughness: 0.3 });
+  add(headG, new THREE.SphereGeometry(0.028, 12, 12), eye, -0.075, 0.03, 0.205, false);
+  add(headG, new THREE.SphereGeometry(0.028, 12, 12), eye, 0.075, 0.03, 0.205, false);
+  const blush = new THREE.MeshBasicMaterial({ color: 0xff9fb6, transparent: true, opacity: 0.55 });
+  add(headG, new THREE.CircleGeometry(0.03, 16), blush, -0.13, -0.04, 0.19, false).lookAt(-0.6, -0.1, 1.2);
+  add(headG, new THREE.CircleGeometry(0.03, 16), blush, 0.13, -0.04, 0.19, false).lookAt(0.6, -0.1, 1.2);
+  const ring = add(g, new THREE.TorusGeometry(0.5, 0.025, 10, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0 }), 0, 0.06, 0, false);
+  ring.rotation.x = Math.PI / 2;
+  const label = makeLabel(m.id === me.id ? `${m.name} (나)` : m.name, m.color);
+  label.position.y = 1.62; g.add(label);
+  scene.add(g);
+  seatMeshes[m.seat].material = std(col.clone().lerp(new THREE.Color('#3a2c48'), 0.55), { roughness: 0.95 });
+  return { g, headG, body, ring, label, bubble: null, bubbleUntil: 0, level: 0, phase: Math.random() * 6, mic: m.mic, talkPulse: 0 };
+}
+function removeAvatar(id) {
+  const m = members.get(id); if (!m) return;
+  scene.remove(m.av.g);
+  seatMeshes[m.info.seat].material = std(0x5b4670, { roughness: 0.95 });
+  members.delete(id);
+}
+function sayBubble(id, text) {
+  const m = members.get(id); if (!m) return;
+  const av = m.av;
+  if (av.bubble) av.g.remove(av.bubble);
+  // 옆자리끼리 말풍선이 겹치지 않게 한 칸씩 번갈아 높이를 다르게
+  const lift = (SLOT[m.info.seat] % 2) * 0.48;
+  av.bubble = makeBubble(text); av.bubble.position.y = 1.86 + lift + av.bubble.scale.y / 2; av.g.add(av.bubble);
+  av.bubbleUntil = performance.now() + 6000; av.talkPulse = 1;
+}
+const floaters = [];
+function react(id, emoji) {
+  const av = members.get(id)?.av; if (!av) return;
+  const s = makeEmoji(emoji); s.position.set((Math.random() - 0.5) * 0.3, 1.5, 0); av.g.add(s);
+  floaters.push({ s, av, born: performance.now() });
+}
+
+/* 루프 */
+const clock = new THREE.Clock();
+function loop() {
+  const t = clock.getElapsedTime(), now = performance.now();
+  for (const [id, m] of members) {
+    const av = m.av;
+    av.level = meterLevel(id);
+    av.headG.position.y = 1.17 + Math.sin(t * 1.6 + av.phase) * 0.012 + av.level * 0.04;
+    av.headG.rotation.z = Math.sin(t * 0.9 + av.phase) * 0.04;
+    av.talkPulse *= 0.96;
+    const glowAmt = Math.min(1, av.level * 2.2 + av.talkPulse * 0.6);
+    av.ring.material.opacity = (av.mic ? 0.25 : 0) + glowAmt * 0.75;
+    av.ring.scale.setScalar(1 + glowAmt * 0.18);
+    if (av.bubble) {
+      const left = av.bubbleUntil - now;
+      av.bubble.material.opacity = Math.min(1, left / 600);
+      if (left <= 0) { av.g.remove(av.bubble); av.bubble = null; }
+    }
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i], a = (now - f.born) / 1800;
+    f.s.position.y = 1.5 + a * 1.1; f.s.material.opacity = 1 - a * a;
+    f.s.scale.setScalar(0.5 * (0.7 + Math.min(a * 4, 1) * 0.3));
+    if (a >= 1) { f.av.g.remove(f.s); floaters.splice(i, 1); }
+  }
+  bulbs.forEach((b, i) => b.material.color.offsetHSL(0, 0, Math.sin(t * 2 + i) * 0.002));
+  glow.material.opacity = 0.04 + Math.sin(t * 0.8) * 0.015;
+  controls.update();
+  renderer.render(scene, camera);
+  cssRenderer.render(cssScene, camera);
+  requestAnimationFrame(loop);
+}
+function resize() {
+  const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+  renderer.setSize(r.width, r.height, false); cssRenderer.setSize(r.width, r.height);
+  camera.aspect = r.width / r.height;
+  camera.fov = r.width / r.height < 1 ? 66 : 50;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ───────── 서버 연결 ───────── */
+let es = null, logAll = [], titles = {};
+const send = msg => fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...msg, room: roomName, from: me.id }) }).catch(() => toast('보내지 못했어요. 연결을 확인해 주세요'));
+
+function connect() {
+  es?.close();
+  const q = new URLSearchParams({ room: roomName, id: me.id, name: me.name, color: me.color });
+  es = new EventSource('/api/events?' + q);
+  es.onmessage = e => onMsg(JSON.parse(e.data));
+  es.onopen = () => { $('#conn').textContent = '● 연결됨'; $('#conn').classList.remove('off'); };
+  es.onerror = () => { $('#conn').textContent = '● 다시 연결 중…'; $('#conn').classList.add('off'); };
+}
+
+function onMsg(m) {
+  switch (m.type) {
+    case 'hello': {
+      for (const id of [...members.keys()]) removeAvatar(id);
+      m.members.forEach(addMember);
+      titles = m.titles || {};
+      logAll = m.log || [];
+      renderAllLogs();
+      if (m.video) applyVideo({ ...m.video, at: performance.now() });
+      if (micStream) members.forEach((_, id) => id !== me.id && offerTo(id));
+      break;
+    }
+    case 'join':
+      addMember(m.member); pushLog(m.entry);
+      if (micStream) offerTo(m.member.id);
+      break;
+    case 'leave':
+      removeAvatar(m.id); closePeer(m.id); pushLog(m.entry); renderPeople();
+      break;
+    case 'chat': case 'link':
+      pushLog(m);
+      if (m.from !== me.id) { sayBubble(m.from, m.text); speak(m); }
+      else sayBubble(m.from, m.text);
+      break;
+    case 'note': pushLog(m); break;
+    case 'video': pushLog(m); break;
+    case 'sync':
+      applyVideo({ ...m, at: performance.now() });
+      toast(`${m.name}님이 ${m.playing ? '재생' : '멈춤'} · ${mmss(m.t)}`);
+      break;
+    case 'title': titles[m.id] = m.title; renderAllLogs(); break;
+    case 'react': react(m.from, m.emoji); break;
+    case 'mic': {
+      const mm = members.get(m.from); if (mm) { mm.info.mic = m.on; mm.av.mic = m.on; }
+      if (!m.on) closeIncoming(m.from);
+      renderPeople();
+      break;
+    }
+    case 'rtc': onRtc(m); break;
+  }
+}
+function addMember(info) {
+  if (members.has(info.id)) removeAvatar(info.id);
+  members.set(info.id, { info, av: buildAvatar(info) });
+  renderPeople();
+}
+function renderPeople() {
+  $('#people').innerHTML = [...members.values()].sort((a, b) => a.info.seat - b.info.seat).map(({ info }) =>
+    `<span class="person ${info.id === me.id ? 'me' : ''}"><i style="background:${info.color}"></i>${esc(info.name)}${info.mic ? ' 🎙️' : ''}</span>`).join('');
+}
+
+/* ───────── 대화·기록 화면 ───────── */
+const isToday = ts => new Date(ts * 1000).toDateString() === new Date().toDateString();
+const titleOf = id => titles[id] || `영상 ${id}`;
+function pushLog(e) { if (!e) return; logAll.push(e); appendChat(e, true); renderRecord(); renderVideos(); }
+function renderAllLogs() { $('#chatList').innerHTML = ''; logAll.forEach(e => appendChat(e, false)); scrollChat(); renderRecord(); renderVideos(); }
+function scrollChat() { const l = $('#chatList'); l.scrollTop = l.scrollHeight; }
+function vtChip(e) { return e.vid ? `<button class="vt" data-vid="${esc(e.vid)}" data-t="${e.vt}" title="이 장면으로">▶ ${mmss(e.vt)}</button>` : ''; }
+function appendChat(e, scroll) {
+  const list = $('#chatList'); let html = '';
+  if (e.type === 'sys') html = `<div class="sys"><span>${esc(e.text)} · ${hhmm(e.ts)}</span></div>`;
+  else if (e.type === 'video') html = `<div class="sys"><span>📺 ${esc(e.name)}님이 「${esc(titleOf(e.vid))}」을(를) 틀었어요</span></div>`;
+  else if (e.type === 'chat' || e.type === 'link') {
+    const mine = e.from === me.id;
+    const body = e.type === 'link'
+      ? `🔗 같이 보기 링크<div class="linkcard"><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.url)}</a></div>`
+      : esc(e.text);
+    html = `<div class="msg ${mine ? 'mine' : ''}"><div class="who"><i style="background:${esc(e.color)}"></i><b>${esc(e.name)}</b><time>${hhmm(e.ts)}</time>${e.voice ? '🎙️' : ''}${vtChip(e)}</div><div class="bubble">${body}</div></div>`;
+  } else return;
+  list.insertAdjacentHTML('beforeend', html);
+  if (scroll) scrollChat();
+}
+function renderRecord() {
+  const today = logAll.filter(e => isToday(e.ts));
+  const people = new Set(today.filter(e => e.name).map(e => e.name));
+  members.forEach(m => people.add(m.info.name));
+  const vids = [...new Set(today.filter(e => e.type === 'video').map(e => e.vid))];
+  const talk = today.filter(e => e.type === 'chat' || e.type === 'link').length;
+  $('#stats').innerHTML = `<div><b>${people.size}</b><small>함께한 사람</small></div><div><b>${vids.length}</b><small>본 영상</small></div><div><b>${talk}</b><small>나눈 대화</small></div>`;
+  $('#timeline').innerHTML = today.slice(-200).map(e => {
+    const time = `<time>${hhmm(e.ts)}</time>`;
+    if (e.type === 'sys') return `<div>${time}${esc(e.text)}</div>`;
+    if (e.type === 'video') return `<div style="--c:var(--accent)">${time}📺 「${esc(titleOf(e.vid))}」 시작 (${esc(e.name)})</div>`;
+    if (e.type === 'note') return `<div style="--c:var(--accent-2)" class="note">${time}📝 <b>${esc(e.name)}</b> ${vtChip(e)}<br>${esc(e.text)}</div>`;
+    if (e.type === 'chat' || e.type === 'link') return `<div style="--c:${esc(e.color)}">${time}<b>${esc(e.name)}</b> ${esc(e.type === 'link' ? '🔗 ' + e.url : e.text)}</div>`;
+    return '';
+  }).join('') || '<p class="help">오늘 기록이 아직 없어요.</p>';
+}
+function renderVideos() {
+  const seen = new Map();
+  logAll.filter(e => e.type === 'video').forEach(e => seen.set(e.vid, e));
+  const list = [...seen.values()].reverse();
+  $('#vidList').innerHTML = list.length ? list.map(e => `<button class="vid" data-play="${esc(e.vid)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"><span>${esc(titleOf(e.vid))}<small>${esc(e.name)} · ${new Date(e.ts * 1000).toLocaleDateString('ko-KR')} ${hhmm(e.ts)}</small></span></button>`).join('') : '<p class="help">아직 없어요.</p>';
+}
+document.addEventListener('click', e => {
+  const vt = e.target.closest('.vt');
+  if (vt) { jumpTo(vt.dataset.vid, +vt.dataset.t); return; }
+  const pv = e.target.closest('[data-play]');
+  if (pv) shareVideo(pv.dataset.play);
+});
+$$('.tab').forEach(b => b.onclick = () => {
+  $$('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + b.dataset.tab));
+  if (b.dataset.tab === 'chat') scrollChat();
+});
+$('#chatForm').onsubmit = e => { e.preventDefault(); const v = $('#chatInput').value.trim(); if (!v) return; postText(v); $('#chatInput').value = ''; };
+$('#noteForm').onsubmit = e => {
+  e.preventDefault(); const v = $('#noteInput').value.trim(); if (!v) return;
+  send({ type: 'note', text: v }); $('#noteInput').value = ''; toast('📝 메모를 남겼어요');
+};
+function postText(text, voice = false) {
+  const id = ytId(text);
+  if (id && /^\S+$/.test(text)) return shareVideo(id);
+  if (/^https?:\/\/\S+$/.test(text)) return send({ type: 'link', url: text, text });
+  send({ type: 'chat', text, voice });
+}
+
+/* 기록 내려받기 */
+$('#mdBtn').onclick = () => {
+  const today = logAll.filter(e => isToday(e.ts));
+  const d = new Date();
+  const people = [...new Set(today.filter(e => e.name).map(e => e.name))];
+  const vids = [...new Set(today.filter(e => e.type === 'video').map(e => e.vid))];
+  const link = (id, t) => `https://youtu.be/${id}${t ? '?t=' + Math.floor(t) : ''}`;
+  const lines = [
+    `# 같이 보는 방 기록 — ${roomName}`, '',
+    `- 날짜: ${d.toLocaleDateString('ko-KR')}`,
+    `- 함께한 사람: ${people.join(', ') || '-'}`, '',
+    '## 본 영상', ...(vids.length ? vids.map(v => `- [${titleOf(v)}](${link(v)})`) : ['- 없음']), '',
+    '## 대화와 메모',
+    ...today.filter(e => ['chat', 'link', 'note', 'video'].includes(e.type)).map(e => {
+      const at = e.vid ? ` [${mmss(e.vt)}](${link(e.vid, e.vt)})` : '';
+      if (e.type === 'video') return `- ${hhmm(e.ts)} 📺 ${e.name}님이 「${titleOf(e.vid)}」을(를) 틀었어요`;
+      if (e.type === 'note') return `- ${hhmm(e.ts)}${at} 📝 **${e.name}** (메모): ${e.text}`;
+      if (e.type === 'link') return `- ${hhmm(e.ts)}${at} **${e.name}**: 🔗 <${e.url}>`;
+      return `- ${hhmm(e.ts)}${at} **${e.name}**${e.voice ? ' 🎙️' : ''}: ${e.text}`;
+    }), '', '_ourfuture studio · 같이 보는 방_', '',
+  ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }));
+  a.download = `같이보는방_${roomName}_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.md`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ───────── 유튜브 함께 보기 ───────── */
+function ytId(s) {
+  const m = String(s).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : null);
+}
+let player = null, playerReady = false, video = null, applying = 0, lastTitleSent = '';
+const ytReady = new Promise(r => {
+  window.onYouTubeIframeAPIReady = r;
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+});
+const expectedT = v => v.playing ? v.t + (performance.now() - v.at) / 1000 : v.t;
+const thumb = new Image(); thumb.crossOrigin = 'anonymous'; let thumbOk = false;
+thumb.onload = () => { thumbOk = true; }; thumb.onerror = () => { thumbOk = false; };
+async function applyVideo(v) {
+  video = v;
+  $('#placeholder').style.display = 'none';
+  if (thumb.dataset.id !== v.id) { thumbOk = false; thumb.dataset.id = v.id; thumb.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`; }
+  if (v.title) titles[v.id] = v.title;
+  if (!player) {
+    await ytReady;
+    if (player) return applyVideo(video);
+    player = new YT.Player('yt', {
+      width: 1280, height: 720, videoId: v.id,
+      playerVars: { playsinline: 1, rel: 0, start: Math.floor(expectedT(v)), autoplay: v.playing ? 1 : 0, origin: location.origin },
+      events: { onReady: () => { playerReady = true; applyVideo(video); }, onStateChange },
+    });
+    return;
+  }
+  if (!playerReady) return;
+  applying = performance.now() + 1200;
+  const t = expectedT(v);
+  if (player.getVideoData?.().video_id !== v.id) {
+    v.playing ? player.loadVideoById(v.id, t) : player.cueVideoById(v.id, t);
+    return;
+  }
+  if (Math.abs(player.getCurrentTime() - t) > 1.5) player.seekTo(t, true);
+  const st = player.getPlayerState();
+  if (v.playing && st !== 1 && st !== 3) player.playVideo();
+  if (!v.playing && (st === 1 || st === 3)) player.pauseVideo();
+}
+function onStateChange(e) {
+  const id = player.getVideoData?.().video_id;
+  if (e.data === 1 && id && !titles[id] && lastTitleSent !== id) {
+    const title = player.getVideoData().title;
+    if (title) { lastTitleSent = id; titles[id] = title; send({ type: 'title', id, title }); renderAllLogs(); }
+  }
+  if (performance.now() < applying || !id) return;
+  if (e.data === 1 || e.data === 2 || e.data === 0) {
+    const v = { id, playing: e.data === 1, t: player.getCurrentTime() };
+    if (video && video.id === v.id && video.playing === v.playing && Math.abs(expectedT(video) - v.t) < 1) return;
+    video = { ...v, at: performance.now() };
+    send({ type: 'sync', ...v });
+  }
+}
+function shareVideo(id, t = 0) {
+  const v = { id, playing: true, t };
+  applyVideo({ ...v, at: performance.now() });
+  send({ type: 'sync', ...v });
+  toast('📺 모두의 화면에서 재생해요');
+}
+function jumpTo(id, t) {
+  if (video?.id !== id) return shareVideo(id, t);
+  const v = { id, playing: true, t };
+  applyVideo({ ...v, at: performance.now() }); send({ type: 'sync', ...v });
+}
+$('#syncBtn').onclick = async () => {
+  const s = await (await fetch('/api/state?room=' + encodeURIComponent(roomName))).json();
+  if (s.video) { applyVideo({ ...s.video, at: performance.now() }); toast('⟳ 방의 재생 위치에 맞췄어요'); } else toast('아직 재생 중인 영상이 없어요');
+};
+$('#urlForm').onsubmit = e => { e.preventDefault(); const v = $('#urlInput').value.trim(); if (!v) return; const id = ytId(v); id ? shareVideo(id) : /^https?:\/\//.test(v) ? send({ type: 'link', url: v, text: v }) : toast('유튜브 링크나 http로 시작하는 주소를 넣어 주세요'); $('#urlInput').value = ''; };
+screenEl.addEventListener('submit', e => { e.preventDefault(); const id = ytId($('#screenInput').value.trim()); id ? shareVideo(id) : toast('유튜브 링크를 확인해 주세요'); });
+
+/* ───────── 음성 대화 (WebRTC, 같은 방 사람끼리 직접 연결) ───────── */
+let audioCtx = null, micStream = null;
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const pcs = new Map();      // key("보내는id>받는id") -> RTCPeerConnection
+const pendingIce = new Map();
+const meters = new Map();   // memberId -> {analyser, buf}
+const audios = new Map();   // memberId -> <audio>
+function meterFor(id, stream) {
+  if (!audioCtx) return;
+  const src = audioCtx.createMediaStreamSource(stream), an = audioCtx.createAnalyser();
+  an.fftSize = 512; src.connect(an); meters.set(id, { an, buf: new Uint8Array(an.fftSize) });
+}
+function meterLevel(id) {
+  const m = meters.get(id); if (!m) return 0;
+  m.an.getByteTimeDomainData(m.buf);
+  let sum = 0; for (const v of m.buf) { const d = (v - 128) / 128; sum += d * d; }
+  return Math.min(1, Math.max(0, Math.sqrt(sum / m.buf.length) * 6 - 0.08));
+}
+function newPc(key, peer) {
+  const pc = new RTCPeerConnection(ICE);
+  pc.onicecandidate = e => e.candidate && send({ type: 'rtc', to: peer, key, kind: 'ice', candidate: e.candidate });
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') toast('음성 연결에 실패했어요 (네트워크 확인)'); };
+  pcs.set(key, pc);
+  return pc;
+}
+function closeKey(key) { pcs.get(key)?.close(); pcs.delete(key); pendingIce.delete(key); }
+function closeIncoming(from) { closeKey(`${from}>${me.id}`); audios.get(from)?.remove(); audios.delete(from); meters.delete(from); }
+function closePeer(id) { closeIncoming(id); closeKey(`${me.id}>${id}`); }
+async function offerTo(id) {
+  const key = `${me.id}>${id}`; closeKey(key);
+  const pc = newPc(key, id);
+  micStream.getTracks().forEach(t => pc.addTrack(t, micStream));
+  await pc.setLocalDescription(await pc.createOffer());
+  send({ type: 'rtc', to: id, key, kind: 'offer', sdp: pc.localDescription });
+}
+async function onRtc(m) {
+  try {
+    if (m.kind === 'offer') {
+      closeKey(m.key);
+      const pc = newPc(m.key, m.from);
+      pc.ontrack = e => {
+        const stream = e.streams[0] || new MediaStream([e.track]);
+        let a = audios.get(m.from);
+        if (!a) { a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; document.body.append(a); audios.set(m.from, a); }
+        a.srcObject = stream; a.play().catch(() => toast('🔈 화면을 한 번 누르면 상대 목소리가 들려요'));
+        meterFor(m.from, stream);
+      };
+      await pc.setRemoteDescription(m.sdp);
+      await pc.setLocalDescription(await pc.createAnswer());
+      send({ type: 'rtc', to: m.from, key: m.key, kind: 'answer', sdp: pc.localDescription });
+    } else if (m.kind === 'answer') {
+      await pcs.get(m.key)?.setRemoteDescription(m.sdp);
+    } else if (m.kind === 'ice') {
+      const pc = pcs.get(m.key);
+      if (pc?.remoteDescription) await pc.addIceCandidate(m.candidate);
+      else { const q = pendingIce.get(m.key) || []; q.push(m.candidate); pendingIce.set(m.key, q); return; }
+    }
+    const pc = pcs.get(m.key);
+    if (pc?.remoteDescription && pendingIce.has(m.key)) { for (const c of pendingIce.get(m.key)) await pc.addIceCandidate(c); pendingIce.delete(m.key); }
+  } catch (err) { console.warn('rtc', err); }
+}
+function micOff(notify = true) {
+  if (!micStream) return;
+  [...pcs.keys()].filter(k => k.startsWith(me.id + '>')).forEach(closeKey);
+  micStream.getTracks().forEach(t => t.stop()); micStream = null; meters.delete(me.id);
+  $('#micBtn').setAttribute('aria-pressed', 'false');
+  if (notify) { send({ type: 'mic', on: false }); toast('🎙️ 마이크를 껐어요'); }
+}
+$('#micBtn').onclick = async () => {
+  if (micStream) return micOff();
+  if (!navigator.mediaDevices?.getUserMedia) return toast('마이크는 HTTPS 주소나 localhost에서만 쓸 수 있어요');
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch { return toast('마이크 권한이 필요해요'); }
+  meterFor(me.id, micStream);
+  $('#micBtn').setAttribute('aria-pressed', 'true');
+  send({ type: 'mic', on: true });
+  members.forEach((_, id) => id !== me.id && offerTo(id));
+  toast('🎙️ 음성 대화를 시작했어요 · 이어폰을 권해요');
+};
+
+/* 받아쓰기 (말한 내용을 글로 올리기) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false;
+$('#sttBtn').onclick = () => {
+  if (!SR) return toast('이 브라우저는 받아쓰기를 지원하지 않아요 (크롬·사파리 권장)');
+  if (recOn) { recOn = false; rec?.stop(); return; }
+  rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true;
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { const text = r[0].transcript.trim(); if (text) postText(text, true); }
+      else interim += r[0].transcript;
+    }
+    $('#dict').textContent = interim ? '🗣️ ' + interim : '🗣️ 듣고 있어요…';
+  };
+  rec.onend = () => { if (recOn) { try { rec.start(); } catch {} } else { $('#dict').classList.remove('on'); $('#sttBtn').setAttribute('aria-pressed', 'false'); } };
+  rec.onerror = e => { if (e.error === 'not-allowed') { recOn = false; toast('마이크 권한이 필요해요'); } };
+  recOn = true; rec.start();
+  $('#dict').textContent = '🗣️ 듣고 있어요…'; $('#dict').classList.add('on');
+  $('#sttBtn').setAttribute('aria-pressed', 'true');
+};
+
+/* 읽어 주기 */
+let tts = false;
+$('#ttsBtn').onclick = e => { tts = !tts; e.currentTarget.setAttribute('aria-pressed', tts); toast(tts ? '🔊 다른 사람 메시지를 읽어 줄게요' : '🔊 읽어 주기를 껐어요'); };
+function speak(e) {
+  if (!tts || !('speechSynthesis' in window) || e.type !== 'chat') return;
+  const u = new SpeechSynthesisUtterance(`${e.name}. ${e.text}`); u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u);
+}
+
+/* 리액션 */
+$$('[data-emoji]').forEach(b => b.onclick = () => { react(me.id, b.dataset.emoji); send({ type: 'react', emoji: b.dataset.emoji }); });
+
+/* ───────── 인증샷 ───────── */
+$('#shotBtn').onclick = () => {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, W = src.width, H = src.height, foot = Math.round(Math.max(110, H * 0.15));
+  const out = document.createElement('canvas'); out.width = W; out.height = H + foot;
+  const c = out.getContext('2d');
+  c.fillStyle = '#130f20'; c.fillRect(0, 0, W, H);
+  hole.updateMatrixWorld();
+  const pts = [[-SW / 2, -SH / 2], [SW / 2, -SH / 2], [SW / 2, SH / 2], [-SW / 2, SH / 2]]
+    .map(([x, y]) => new THREE.Vector3(x, y, 0).applyMatrix4(hole.matrixWorld).project(camera))
+    .map(v => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]);
+  const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+  const vidTitle = video ? titleOf(video.id) : '';
+  if (video && thumbOk) c.drawImage(thumb, x0, y0, x1 - x0, y1 - y0);
+  else {
+    const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#3a2a58'); g.addColorStop(1, '#14101f');
+    c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    c.fillStyle = '#f3eefc'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `700 ${Math.round((y1 - y0) / 9)}px ${FONT}`; c.fillText(vidTitle || '같이 보는 방', (x0 + x1) / 2, (y0 + y1) / 2);
+  }
+  c.drawImage(src, 0, 0);
+  const s = foot / 110;
+  c.fillStyle = '#16131f'; c.fillRect(0, H, W, foot);
+  c.fillStyle = '#ffb86b'; c.fillRect(0, H, W, 4 * s);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#f3eefc'; c.font = `800 ${Math.round(28 * s)}px ${FONT}`;
+  let line1 = vidTitle ? `📺 ${vidTitle}` : '📺 같이 보는 방';
+  while (c.measureText(line1).width > W - 48 * s && line1.length > 4) line1 = line1.slice(0, -2) + '…';
+  c.fillText(line1, 24 * s, H + 46 * s);
+  const names = [...members.values()].map(m => m.info.name).join(' · ');
+  c.fillStyle = '#a89cc0'; c.font = `500 ${Math.round(20 * s)}px ${FONT}`;
+  c.fillText(`${names}  |  ${new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}`, 24 * s, H + 82 * s);
+  c.textAlign = 'right'; c.fillStyle = '#ffb86b'; c.font = `700 ${Math.round(18 * s)}px ${FONT}`;
+  c.fillText('같이 보는 방 · ourfuture studio', W - 24 * s, H + 82 * s);
+  const url = out.toDataURL('image/png');
+  $('#shotImg').src = url; $('#shotSave').href = url;
+  $('#shotNote').textContent = video && !thumbOk ? '영상 화면은 저작권·보안 때문에 직접 찍히지 않아서 제목으로 대신했어요.' : video ? '영상 자리는 유튜브 썸네일로 채웠어요.' : '';
+  $('#shotModal').classList.add('on');
+};
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'));
+$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
+
+/* 초대 */
+$('#inviteBtn').onclick = async () => {
+  let url = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomName)}`;
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+    try { const lan = await (await fetch('/api/lan')).json(); if (lan.ips?.length) url = `https://${lan.ips[0]}:${lan.port}/?room=${encodeURIComponent(roomName)}`; } catch {}
+  }
+  $('#inviteUrl').textContent = url; $('#qr').innerHTML = '';
+  if (window.QRCode) new QRCode($('#qr'), { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+  $('#copyBtn').onclick = () => navigator.clipboard?.writeText(url).then(() => toast('주소를 복사했어요'), () => toast('복사하지 못했어요'));
+  $('#inviteModal').classList.add('on');
+};
+
+/* ───────── 입장 ───────── */
+$('#jColors').innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" data-color="${c}" aria-label="색 ${c}"></button>`).join('');
+const pickColor = c => { me.color = c; $$('#jColors button').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === c)); };
+$$('#jColors button').forEach(b => b.onclick = () => pickColor(b.dataset.color));
+pickColor(store.get('wp-color') || COLORS[Math.floor(Math.random() * COLORS.length)]);
+$('#jName').value = store.get('wp-name') || '';
+$('#jRoom').value = roomName;
+
+/* 방 목록 */
+const ROOM_ICON = n => /음악|노래|music/i.test(n) ? '🎵' : /명상|요가|쉼/.test(n) ? '🧘' : /공부|study/i.test(n) ? '📚' : /게임|game/i.test(n) ? '🎮' : /영화|movie/i.test(n) ? '🍿' : '🛋️';
+const cleanRoom = s => String(s || '').replace(/[^0-9A-Za-z가-힣_-]/g, '').slice(0, 30);
+let roomTimer = null;
+async function loadRooms() {
+  let rooms = [];
+  try { rooms = (await (await fetch('/api/rooms', { cache: 'no-store' })).json()).rooms; } catch { $('#jRooms').innerHTML = '<p class="help">서버에 연결하지 못했어요.</p>'; return; }
+  const want = cleanRoom($('#jRoom').value);
+  if (!rooms.some(r => r.name === 'lounge')) rooms.push({ name: 'lounge', count: 0, seats: 8, people: [], playing: '', last: 0 });
+  $('#jRooms').innerHTML = rooms.map(r => {
+    const full = r.count >= r.seats;
+    const sub = r.count ? `${r.people.join(', ')}${r.playing ? ' · 📺 ' + r.playing : ''}` : r.last ? `최근 ${new Date(r.last * 1000).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${hhmm(r.last)}` : '비어 있어요';
+    return `<button type="button" class="room" data-room="${esc(r.name)}" aria-pressed="${r.name === want}" ${full ? 'disabled title="자리가 꽉 찼어요"' : ''}>
+      <span class="ico">${ROOM_ICON(r.name)}</span><span><b>${esc(r.name)}</b><small>${esc(sub)}</small></span>
+      <span class="cnt ${r.count ? 'live' : ''}">${r.count ? '● ' : ''}${r.count}/${r.seats}</span></button>`;
+  }).join('');
+}
+$('#jRooms').addEventListener('click', e => {
+  const b = e.target.closest('[data-room]'); if (!b) return;
+  $('#jRoom').value = b.dataset.room;
+  $$('#jRooms .room').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#jRoom').addEventListener('input', () => { const v = cleanRoom($('#jRoom').value); $$('#jRooms .room').forEach(x => x.setAttribute('aria-pressed', x.dataset.room === v)); });
+$$('#jIdeas [data-idea]').forEach(b => b.onclick = () => { $('#jRoom').value = b.dataset.idea; $('#jRoom').dispatchEvent(new Event('input')); });
+function showJoin() {
+  $('#join').style.display = '';
+  loadRooms(); clearInterval(roomTimer); roomTimer = setInterval(loadRooms, 4000);
+}
+
+/* 방 나가기 (방 바꾸기) */
+function leaveRoom() {
+  if (es) { navigator.sendBeacon?.('/api/send', JSON.stringify({ type: 'bye', room: roomName, from: me.id })); es.close(); es = null; }
+  micOff(false);
+  [...pcs.keys()].forEach(closeKey); audios.forEach(a => a.remove()); audios.clear(); meters.clear();
+  if (recOn) { recOn = false; rec?.stop(); }
+  for (const id of [...members.keys()]) removeAvatar(id);
+  logAll = []; titles = {}; renderAllLogs(); renderPeople();
+  video = null;
+  if (playerReady) player.stopVideo();
+  $('#placeholder').style.display = '';
+}
+$('#leaveBtn').onclick = () => { leaveRoom(); showJoin(); };
+addEventListener('pagehide', () => { if (es) navigator.sendBeacon?.('/api/send', JSON.stringify({ type: 'bye', room: roomName, from: me.id })); });
+showJoin();
+
+$('#joinForm').onsubmit = e => {
+  e.preventDefault();
+  me.name = $('#jName').value.trim().slice(0, 16) || '손님';
+  roomName = cleanRoom($('#jRoom').value) || 'lounge';
+  clearInterval(roomTimer);
+  store.set('wp-name', me.name); store.set('wp-color', me.color); store.set('wp-room', roomName);
+  history.replaceState(null, '', '?room=' + encodeURIComponent(roomName));
+  $('#roomName').textContent = roomName;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  $('#join').style.display = 'none';
+  resize(); connect();
+};
+addEventListener('beforeunload', () => es?.close());
+document.fonts?.ready.then(() => {});
+resize();
+loop();
+</script>
+</body>
+</html>
