@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 700" font-family="Noto Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a3f5c"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/></marker>
+  </defs>
+  <rect width="1080" height="700" rx="18" fill="#fffaf3"/>
+  <text x="540.0" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#2a2034">브라우저 쪽 코드 지도 — index.html 한 파일 1,010줄</text>
+  <text x="540.0" y="66" text-anchor="middle" font-size="14" fill="#7a6e8a">왼쪽 막대 길이는 실제 줄 수 비율, 주황 숫자는 줄 번호</text>
+  <text x="129.0" y="84" font-size="13" font-weight="700" fill="#2a2034" text-anchor="middle" font-family="Consolas, 'IBM Plex Mono', monospace">index.html</text>
+  <rect x="64" y="96.0" width="130" height="92.7" fill="#d9cdee" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="146.84851485148516" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">모양(CSS)</text>
+  <rect x="64" y="188.7" width="130" height="65.3" fill="#e9e1f6" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="225.86435643564357" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">화면 뼈대(HTML)</text>
+  <rect x="64" y="254.0" width="130" height="11.7" fill="#f3eefa" stroke="#fff" stroke-width="1.5"/>
+  <rect x="64" y="265.8" width="130" height="131.8" fill="#c9b3f0" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="336.1514851485149" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">3D 라운지</text>
+  <rect x="64" y="397.5" width="130" height="35.7" fill="#b9d3f5" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="419.91386138613865" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">서버 연결</text>
+  <rect x="64" y="433.3" width="130" height="51.9" fill="#d4e6fb" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="463.74950495049507" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">대화·기록</text>
+  <rect x="64" y="485.2" width="130" height="40.2" fill="#ffd9b3" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="509.81881188118814" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">유튜브 함께 보기</text>
+  <rect x="64" y="525.4" width="130" height="64.2" fill="#ffc9d6" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="562.030693069307" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">음성 대화</text>
+  <rect x="64" y="589.6" width="130" height="30.2" fill="#fbe3a6" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="609.2168316831683" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">인증샷</text>
+  <rect x="64" y="619.8" width="130" height="40.2" fill="#d7efc9" stroke="#fff" stroke-width="1.5"/>
+  <text x="129.0" y="644.3970297029703" font-size="12.5" font-weight="700" fill="#2a2034" text-anchor="middle">입장</text>
+  <text x="56" y="100.0" font-size="11" font-weight="400" fill="#7a6e8a" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">1</text>
+  <text x="56" y="239.04554455445546" font-size="11" font-weight="400" fill="#7a6e8a" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">250</text>
+  <text x="56" y="378.6495049504951" font-size="11" font-weight="400" fill="#7a6e8a" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">500</text>
+  <text x="56" y="518.2534653465348" font-size="11" font-weight="400" fill="#7a6e8a" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">750</text>
+  <text x="56" y="663.4415841584159" font-size="11" font-weight="400" fill="#7a6e8a" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">1010</text>
+  <path d="M196 331.4 C 254 331.4, 200 110, 258 110" fill="none" stroke="#7a6e8a" stroke-width="2.2" marker-end="url(#a)"/>
+  <rect x="260" y="92" width="790" height="138" rx="10" fill="#fff" stroke="#e6d9f5" stroke-width="2"/>
+  <text x="274" y="116" font-size="15" font-weight="800" fill="#2a2034" text-anchor="start">3D 라운지</text>
+  <text x="1036" y="116" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">305–540</text>
+  <text x="288" y="142" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">buildAvatar()</text>
+  <text x="540" y="142" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">456–477</text>
+  <text x="630" y="142" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">몸·머리·이름표·말하는 고리</text>
+  <text x="288" y="168" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">const hole · screenObj</text>
+  <text x="540" y="168" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">358–372</text>
+  <text x="630" y="168" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">화면 구멍 + 그 자리에 유튜브(CSS3D)</text>
+  <text x="288" y="194" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">makeBubble() · react()</text>
+  <text x="540" y="194" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">432–498</text>
+  <text x="630" y="194" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">말풍선 · 이모지 떠오르기</text>
+  <text x="288" y="220" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">loop()</text>
+  <text x="540" y="220" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">502–531</text>
+  <text x="630" y="220" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">매 장면: 음량→고리, 말풍선 흐려짐, 그리기</text>
+  <path d="M196 441.1 C 254 441.1, 200 260, 258 260" fill="none" stroke="#7a6e8a" stroke-width="2.2" marker-end="url(#a)"/>
+  <rect x="260" y="242" width="790" height="86" rx="10" fill="#fff" stroke="#e6d9f5" stroke-width="2"/>
+  <text x="274" y="266" font-size="15" font-weight="800" fill="#2a2034" text-anchor="start">서버 연결 · 대화</text>
+  <text x="1036" y="266" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">541–697</text>
+  <text x="288" y="292" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">connect() · onMsg()</text>
+  <text x="540" y="292" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">545–594</text>
+  <text x="630" y="292" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">켜 둔 라디오, 쪽지 종류별 처리</text>
+  <text x="288" y="318" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">appendChat()</text>
+  <text x="540" y="318" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">612–625</text>
+  <text x="630" y="318" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">대화창 한 줄 (영상 시간 칩)</text>
+  <path d="M196 505.0 C 254 505.0, 200 358, 258 358" fill="none" stroke="#7a6e8a" stroke-width="2.2" marker-end="url(#a)"/>
+  <rect x="260" y="340" width="790" height="60" rx="10" fill="#fff" stroke="#e6d9f5" stroke-width="2"/>
+  <text x="274" y="364" font-size="15" font-weight="800" fill="#2a2034" text-anchor="start">유튜브</text>
+  <text x="1036" y="364" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">698–769</text>
+  <text x="288" y="390" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">applyVideo()</text>
+  <text x="540" y="390" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">711–737</text>
+  <text x="630" y="390" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">받은 상태대로 맞추기(1.5초 넘게 어긋나면 이동)</text>
+  <path d="M196 557.3 C 254 557.3, 200 430, 258 430" fill="none" stroke="#7a6e8a" stroke-width="2.2" marker-end="url(#a)"/>
+  <rect x="260" y="412" width="790" height="112" rx="10" fill="#fff" stroke="#e6d9f5" stroke-width="2"/>
+  <text x="274" y="436" font-size="15" font-weight="800" fill="#2a2034" text-anchor="start">목소리</text>
+  <text x="1036" y="436" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">770–884</text>
+  <text x="288" y="462" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">meterFor() · meterLevel()</text>
+  <text x="540" y="462" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">777–787</text>
+  <text x="630" y="462" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">마이크 음량 → 고리 밝기</text>
+  <text x="288" y="488" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">offerTo() · onRtc()</text>
+  <text x="540" y="488" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">798–830</text>
+  <text x="630" y="488" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">offer·answer·ice (서버는 소개만)</text>
+  <text x="288" y="514" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">#sttBtn · speak()</text>
+  <text x="540" y="514" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">854–880</text>
+  <text x="630" y="514" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">받아쓰기 · 읽어 주기</text>
+  <path d="M196 604.4 C 254 604.4, 200 554, 258 554" fill="none" stroke="#7a6e8a" stroke-width="2.2" marker-end="url(#a)"/>
+  <rect x="260" y="536" width="790" height="60" rx="10" fill="#fff" stroke="#e6d9f5" stroke-width="2"/>
+  <text x="274" y="560" font-size="15" font-weight="800" fill="#2a2034" text-anchor="start">인증샷</text>
+  <text x="1036" y="560" font-size="13" font-weight="700" fill="#c2410c" text-anchor="end" font-family="Consolas, 'IBM Plex Mono', monospace">885–923</text>
+  <text x="288" y="586" font-size="13.5" font-weight="700" fill="#2a2034" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">#shotBtn</text>
+  <text x="540" y="586" font-size="13" font-weight="700" fill="#c2410c" text-anchor="start" font-family="Consolas, 'IBM Plex Mono', monospace">886–923</text>
+  <text x="630" y="586" font-size="13" font-weight="400" fill="#7a6e8a" text-anchor="start">3D 그림 + 유튜브 썸네일을 한 장으로</text>
+
+</svg>
