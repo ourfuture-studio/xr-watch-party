@@ -37,17 +37,17 @@
 
 | 번호 | 화면 | 코드 (`index.html` 줄) |
 |---|---|---|
-| 1 | 방 이름 | [`#joinForm 입장` 992–1003](index.html#L992-L1003) |
+| 1 | 방 이름 | [`#joinForm 입장` 997–1008](index.html#L997-L1008) |
 | 2 | 사람 목록 칩 | [`renderPeople()` 600–603](index.html#L600-L603) |
 | 3 | 연결 표시 (켜 둔 SSE가 살아 있나) | [`connect()` 545–552](index.html#L545-L552) |
-| 4 | 🔗 초대 (주소·QR) | [`#inviteBtn` 928–937](index.html#L928-L937) |
-| 5 | 🚪 방 바꾸기 | [`leaveRoom()` 977–988](index.html#L977-L988) |
+| 4 | 🔗 초대 (주소·QR) | [`#inviteBtn` 933–942](index.html#L933-L942) |
+| 5 | 🚪 방 바꾸기 | [`leaveRoom()` 982–993](index.html#L982-L993) |
 | 6 | 3D 라운지 (자리·아바타·말풍선) | [`buildAvatar()` 456–477](index.html#L456-L477) · [`loop()` 502–531](index.html#L502-L531) |
 | 7 | 큰 화면의 유튜브 | [`화면 구멍` 358–372](index.html#L358-L372) · [`applyVideo()` 711–737](index.html#L711-L737) |
 | 8 | 🎙️ 음성 대화 | [`#micBtn` 838–849](index.html#L838-L849) |
 | 9 | 🗣️ 받아쓰기 | [`#sttBtn` 854–872](index.html#L854-L872) |
 | 10 | 이모지 리액션 | [`[data-emoji]` 883–884](index.html#L883-L884) · [`react()` 494–498](index.html#L494-L498) |
-| 11 | 📸 인증샷 | [`#shotBtn` 886–923](index.html#L886-L923) |
+| 11 | 📸 인증샷 | [`#shotBtn` 886–928](index.html#L886-L928) |
 | 12 | 대화 · 기록 · 영상 탭 | [`.tab` 654–658](index.html#L654-L658) |
 | 13 | 대화 목록 (영상 시간 칩) | [`appendChat()` 612–625](index.html#L612-L625) |
 | 14 | 🔊 읽어 주기 | [`#ttsBtn · speak()` 876–880](index.html#L876-L880) |
@@ -218,7 +218,7 @@
 
 ![인증샷 버튼을 누르면 창이 열리고, 썸네일이 깔린 사진과 아래 제목·사람·날짜 띠가 보인다](docs/19_인증샷만들기.gif)
 
-> 알려진 문제(2026-12-02 발견): 날짜가 길면(예: “오후 4:48”) 띠 아래 줄에서 날짜와 오른쪽 “같이 보는 방 · ourfuture studio”가 겹쳐요. 아직 고치지 않았어요.
+> 고친 것(2026-12-02): 날짜가 길거나 화면이 좁으면 띠 아래 줄에서 날짜와 오른쪽 “같이 보는 방 · ourfuture studio”가 겹쳤어요. 이제 상표 너비를 먼저 재고, 옆에 안 들어가면 띠를 늘려 셋째 줄로 내려요([`index.html` 888–899](index.html#L888-L899)).
 
 ---
 

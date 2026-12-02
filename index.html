@@ -885,9 +885,18 @@ $$('[data-emoji]').forEach(b => b.onclick = () => { react(me.id, b.dataset.emoji
 /* ───────── 인증샷 ───────── */
 $('#shotBtn').onclick = () => {
   renderer.render(scene, camera);
-  const src = renderer.domElement, W = src.width, H = src.height, foot = Math.round(Math.max(110, H * 0.15));
-  const out = document.createElement('canvas'); out.width = W; out.height = H + foot;
-  const c = out.getContext('2d');
+  const src = renderer.domElement, W = src.width, H = src.height, s = Math.max(110, H * 0.15) / 110;
+  const out = document.createElement('canvas'), c = out.getContext('2d');
+  // 아래 띠: 오른쪽 상표가 이름·날짜 줄 옆에 들어가지 않으면(긴 날짜·좁은 화면) 상표만 셋째 줄로 내린다
+  const fit = (t, max) => { let a = [...t]; while (c.measureText(a.join('')).width > max && a.length > 1) a = [...a.slice(0, -2), '…']; return a.join(''); };
+  const brand = '같이 보는 방 · ourfuture studio', fBrand = `700 ${Math.round(18 * s)}px ${FONT}`;
+  const fTitle = `800 ${Math.round(28 * s)}px ${FONT}`, fInfo = `500 ${Math.round(20 * s)}px ${FONT}`;
+  const date = new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
+  const info = `${[...members.values()].map(m => m.info.name).join(' · ')}  |  ${date}`;
+  c.font = fBrand; const brandW = c.measureText(brand).width;
+  c.font = fInfo; const own = c.measureText(info).width + brandW + 24 * s > W - 48 * s;
+  const foot = Math.round((own ? 140 : 110) * s);
+  out.width = W; out.height = H + foot;
   c.fillStyle = '#130f20'; c.fillRect(0, 0, W, H);
   hole.updateMatrixWorld();
   const pts = [[-SW / 2, -SH / 2], [SW / 2, -SH / 2], [SW / 2, SH / 2], [-SW / 2, SH / 2]]
@@ -903,19 +912,15 @@ $('#shotBtn').onclick = () => {
     c.font = `700 ${Math.round((y1 - y0) / 9)}px ${FONT}`; c.fillText(vidTitle || '같이 보는 방', (x0 + x1) / 2, (y0 + y1) / 2);
   }
   c.drawImage(src, 0, 0);
-  const s = foot / 110;
   c.fillStyle = '#16131f'; c.fillRect(0, H, W, foot);
   c.fillStyle = '#ffb86b'; c.fillRect(0, H, W, 4 * s);
-  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#f3eefc'; c.font = `800 ${Math.round(28 * s)}px ${FONT}`;
-  let line1 = vidTitle ? `📺 ${vidTitle}` : '📺 같이 보는 방';
-  while (c.measureText(line1).width > W - 48 * s && line1.length > 4) line1 = line1.slice(0, -2) + '…';
-  c.fillText(line1, 24 * s, H + 46 * s);
-  const names = [...members.values()].map(m => m.info.name).join(' · ');
-  c.fillStyle = '#a89cc0'; c.font = `500 ${Math.round(20 * s)}px ${FONT}`;
-  c.fillText(`${names}  |  ${new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}`, 24 * s, H + 82 * s);
-  c.textAlign = 'right'; c.fillStyle = '#ffb86b'; c.font = `700 ${Math.round(18 * s)}px ${FONT}`;
-  c.fillText('같이 보는 방 · ourfuture studio', W - 24 * s, H + 82 * s);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillStyle = '#f3eefc'; c.font = fTitle;
+  c.fillText(fit(vidTitle ? `📺 ${vidTitle}` : '📺 같이 보는 방', W - 48 * s), 24 * s, H + 46 * s);
+  c.fillStyle = '#a89cc0'; c.font = fInfo;
+  c.fillText(fit(info, W - 48 * s - (own ? 0 : brandW + 24 * s)), 24 * s, H + 82 * s);
+  c.textAlign = own ? 'left' : 'right'; c.fillStyle = '#ffb86b'; c.font = fBrand;
+  c.fillText(fit(brand, W - 48 * s), own ? 24 * s : W - 24 * s, H + (own ? 116 : 82) * s);
   const url = out.toDataURL('image/png');
   $('#shotImg').src = url; $('#shotSave').href = url;
   $('#shotNote').textContent = video && !thumbOk ? '영상 화면은 저작권·보안 때문에 직접 찍히지 않아서 제목으로 대신했어요.' : video ? '영상 자리는 유튜브 썸네일로 채웠어요.' : '';
