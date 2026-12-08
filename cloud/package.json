@@ -1,0 +1,11 @@
+{
+  "name": "ourfuture-xr-watch-party-sites",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "engines": {"node": ">=24.14.0"}
+}

@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>같이 보는 방</title>
+<meta name="description" content="유튜브를 함께 보며 대화·음성·기록을 나누는 3D 라운지 프로토타입">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#0f0d18; --panel:#16131f; --panel-2:#1f1a2b; --line:#2e2740;
+  --text:#f3eefc; --muted:#a89cc0; --accent:#ffb86b; --accent-2:#7be0c3; --pink:#ff7aa8; --blue:#8ab4ff;
+  --radius:16px; --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:#120f1c;min-width:0}
+.logo{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.logo small{color:var(--muted);font-size:11px}
+.logo b{font-size:17px;white-space:nowrap}
+.logo b span{color:var(--accent)}
+#people{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px}
+.person{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.person i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.person.me{border-color:var(--accent)}
+.hbtn{border:1px solid var(--line);background:var(--panel-2);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.hbtn:hover{border-color:var(--accent)}
+#conn{font-size:12px;color:var(--accent-2);white-space:nowrap}
+#conn.off{color:var(--pink)}
+
+main{display:grid;grid-template-columns:1fr 370px;min-height:0}
+#stage{position:relative;overflow:hidden;min-height:0;background:#0b0912}
+#css,#gl{position:absolute;inset:0}
+#gl{pointer-events:none;z-index:1}
+#gl canvas{width:100%!important;height:100%!important;display:block}
+#css>div{touch-action:none}
+.screen{width:1280px;height:720px;background:#05040a;position:relative;overflow:hidden;border-radius:6px}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(80% 80% at 50% 40%,#2a2140,#0b0912);text-align:center;padding:60px}
+.placeholder h2{font-size:64px;margin:0;font-weight:800}
+.placeholder p{font-size:30px;margin:0;color:#c9bde2}
+.placeholder form{display:flex;gap:14px;width:900px;max-width:100%}
+.placeholder input{flex:1;font-size:28px;padding:18px 24px;border-radius:16px;border:2px solid #4a3f66;background:#120f1c}
+.placeholder button{font-size:28px;font-weight:800;padding:18px 30px;border-radius:16px;border:0;background:var(--accent);color:#2a1600}
+.placeholder .samples{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.placeholder .samples button{background:#2a2140;color:#e9defc;font-size:22px;font-weight:600;padding:12px 20px}
+
+.camera-panel{position:absolute;top:12px;left:12px;z-index:2;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;background:rgba(18,15,28,.95);box-shadow:0 8px 24px #0003}
+.camera-panel[open]{width:280px;max-height:calc(100% - 104px);overflow-y:auto}
+.camera-panel summary{min-height:44px;padding:0 12px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;touch-action:manipulation}
+.camera-panel summary::-webkit-details-marker{display:none}
+.camera-panel summary::after{content:'⌄';margin-left:auto;color:var(--muted)}
+.camera-panel[open] summary::after{content:'⌃'}
+.camera-panel summary span{color:var(--accent-2);font-size:12px;font-weight:500}
+.camera-panel button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:7px 8px;font-size:13px;font-weight:700;touch-action:manipulation}
+.camera-panel button:hover,.camera-panel button[aria-pressed="true"]{border-color:var(--accent);background:#3a2a1a}
+.camera-panel button:disabled{opacity:.4;cursor:default}
+.camera-panel summary:focus-visible,.camera-panel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.camera-presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 8px}
+.camera-zoom{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;padding:0 10px 8px}
+.camera-panel p{margin:0;padding:0 12px 10px;color:var(--muted);font-size:12px;line-height:1.5}
+
+.toolbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;gap:6px;align-items:center;background:rgba(18,15,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);padding:6px;border-radius:16px;max-width:calc(100% - 24px);overflow-x:auto}
+.tb{border:0;background:transparent;padding:9px 12px;border-radius:11px;font-size:14px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{background:var(--panel-2)}
+.tb[aria-pressed="true"]{background:var(--accent);color:#2a1600}
+.tb.live[aria-pressed="true"]{background:var(--pink);color:#2a0012}
+.sep{width:1px;height:22px;background:var(--line);flex:none}
+.emoji{border:0;background:transparent;font-size:20px;padding:6px 6px;border-radius:10px}
+.emoji:hover{background:var(--panel-2);transform:scale(1.15)}
+.toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-10px);z-index:3;background:rgba(18,15,28,.9);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.dict{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:2;background:rgba(255,122,168,.14);border:1px solid rgba(255,122,168,.5);color:#ffd5e4;padding:8px 14px;border-radius:12px;font-size:14px;display:none;max-width:calc(100% - 24px)}
+.dict.on{display:block}
+
+aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto 1fr;min-height:0}
+aside>div{min-height:0}
+.tabs{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--panel-2);color:var(--text)}
+.pane{display:none;min-height:0;grid-template-rows:1fr auto}
+.pane.on{display:grid}
+.scroll{overflow-y:auto;padding:12px 14px;min-height:0}
+.msg{margin:0 0 12px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.who{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.who i{width:10px;height:10px;border-radius:50%}
+.who b{color:var(--text);font-size:13.5px}
+.bubble{margin-top:4px;background:var(--panel-2);border:1px solid var(--line);padding:9px 12px;border-radius:4px 14px 14px 14px;font-size:14.5px;line-height:1.55;word-break:break-word;display:inline-block;max-width:100%}
+.msg.mine{text-align:right}
+.msg.mine .who{justify-content:flex-end}
+.msg.mine .bubble{background:#3a2a1a;border-color:#5a4024;border-radius:14px 4px 14px 14px;text-align:left}
+.vt{border:1px solid var(--line);background:transparent;color:var(--accent);font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px}
+.vt:hover{border-color:var(--accent)}
+.sys{text-align:center;color:var(--muted);font-size:12.5px;margin:10px 0}
+.sys span{background:var(--panel-2);padding:3px 10px;border-radius:999px}
+.linkcard{display:flex;gap:8px;align-items:center;margin-top:6px}
+.linkcard a{color:var(--blue);font-size:13px;word-break:break-all}
+.composer{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
+.composer input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.send{border:0;background:var(--accent);color:#2a1600;font-weight:800;border-radius:12px;padding:0 14px}
+.ic{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:0 11px;font-size:16px}
+.ic[aria-pressed="true"]{background:var(--pink);border-color:transparent}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.row h3{margin:0;font-size:15px}
+.chip{border:1px solid var(--line);background:var(--panel-2);padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stats div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}
+.stats small{color:var(--muted);font-size:11.5px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+.tl div{position:relative;font-size:13px;line-height:1.5;margin-bottom:9px;color:#d8cfea}
+.tl div::before{content:"";position:absolute;left:-17px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--c,var(--line))}
+.tl time{color:var(--muted);font-size:11.5px;margin-right:6px}
+.tl .note{background:rgba(123,224,195,.08);border:1px solid rgba(123,224,195,.3);border-radius:10px;padding:6px 9px}
+.vids{display:grid;gap:8px}
+.vid{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:left}
+.vid:hover{border-color:var(--accent)}
+.vid img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#000}
+.vid span{font-size:13px;line-height:1.4}
+.vid small{display:block;color:var(--muted);font-size:11.5px}
+.help{color:var(--muted);font-size:13px;line-height:1.65}
+.help b{color:var(--text)}
+.playback-card{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel-2)}
+.playback-card h3{margin:0 0 6px;font-size:16px}
+.playback-status{min-height:1.6em;margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.6}
+.playback-time{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.playback-range{display:block;width:100%;min-height:44px;margin:0;accent-color:var(--accent)}
+.playback-buttons{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin:6px 0 8px}
+.playback-button{min-height:48px;padding:10px 7px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px;font-weight:700}
+.playback-button.primary{background:var(--accent);border-color:var(--accent);color:#2a1600}
+.playback-button:disabled{opacity:.45;cursor:default}
+.playback-button:focus-visible,.playback-range:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.playback-volume{display:grid;grid-template-columns:auto minmax(0,1fr) 3ch;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+.playback-card .help{margin:12px 0 0;font-size:14px}
+
+#join{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(100% 80% at 50% 0%,#2a1f3d 0%,#0f0d18 70%)}
+.jcard{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.jcard h1{margin:6px 0 4px;font-size:28px}
+.jcard h1 span{color:var(--accent)}
+.jcard p{margin:0 0 18px;color:var(--muted);line-height:1.6;font-size:14.5px}
+.jcard label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.jcard input{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.colors button[aria-pressed="true"]{border-color:#fff}
+.characters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.characters button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);font-size:14px}
+.characters button span{font-size:23px;line-height:1}
+.characters button[aria-pressed="true"]{border-color:var(--accent);background:#3a2a32;box-shadow:inset 0 0 0 1px var(--accent)}
+.characters button:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.jcard{max-height:calc(100dvh - 32px);overflow-y:auto}
+.rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:228px;overflow-y:auto;overflow-x:hidden}
+.rooms .help{margin:0;font-size:13px}
+.room{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.room:hover{border-color:#5a4c78}
+.room[aria-pressed="true"]{border-color:var(--accent);background:#2a2034}
+.room .ico{font-size:20px}
+.room b{display:block;font-size:15px}
+.room small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .cnt{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.room .cnt.live{color:var(--accent-2)}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideas button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--muted)}
+.ideas button:hover{color:var(--text);border-color:var(--accent)}
+.go{width:100%;margin-top:22px;border:0;background:var(--accent);color:#2a1600;font-weight:800;font-size:17px;padding:14px;border-radius:14px}
+.tip{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(5,4,10,.7);padding:16px}
+.modal.on{display:grid}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(720px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.mcard h3{margin:0 0 12px}
+.mcard img{width:100%;border-radius:12px;display:block}
+.mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mbtn{border:1px solid var(--line);background:var(--panel-2);padding:10px 16px;border-radius:12px;font-weight:700}
+.mbtn.primary{background:var(--accent);color:#2a1600;border-color:transparent}
+#qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+#qr img,#qr canvas{display:block;width:220px!important;height:220px!important}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all;color:#e2d7ff}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  main{grid-template-columns:1fr}
+  #stage{height:56dvh;min-height:340px}
+  aside{border-left:0;border-top:1px solid var(--line);height:70dvh}
+  header{flex-wrap:wrap}
+  #people{order:3;flex-basis:100%}
+  .tb .lbl{display:none}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="join">
+  <form class="jcard" id="joinForm">
+    <small style="color:var(--muted)">ourfuture studio · XR 샘플</small>
+    <h1>같이 보는 <span>방</span></h1>
+    <p>유튜브를 함께 보면서 이야기하는 작은 라운지예요. 대화와 메모는 기록으로 남고, 원하면 목소리로도 이야기할 수 있어요.</p>
+    <p class="help">방마다 최대 8명이 함께해요. 초대 링크를 가진 사람이 들어올 수 있고, 최근 30일 동안의 대화와 메모를 볼 수 있어요.</p>
+    <label for="jName">내 이름</label>
+    <input id="jName" maxlength="16" required placeholder="예: 별빛">
+    <label>내 색</label>
+    <div class="colors" id="jColors"></div>
+    <label id="characterLabel">내 캐릭터</label>
+    <div class="characters" id="jCharacters" role="group" aria-labelledby="characterLabel"></div>
+    <label>방 고르기</label>
+    <div class="rooms" id="jRooms"><p class="help">방 목록을 불러오는 중…</p></div>
+    <label for="jRoom">또는 새 방 만들기</label>
+    <input id="jRoom" maxlength="30" placeholder="방 이름 (한글·영문·숫자)">
+    <div class="ideas" id="jIdeas">
+      <button type="button" data-idea="음악감상">🎵 음악감상</button>
+      <button type="button" data-idea="명상">🧘 명상</button>
+      <button type="button" data-idea="같이공부">📚 같이공부</button>
+      <button type="button" data-idea="게임방송">🎮 게임방송</button>
+      <button type="button" data-idea="영화의밤">🍿 영화의밤</button>
+    </div>
+    <p id="joinError" class="help" role="alert" hidden></p>
+    <button class="go" type="submit">입장하기</button>
+    <div class="tip">🎧 이어폰을 쓰면 영상 소리가 마이크로 다시 들어가지 않아요.<br>마이크는 들어간 뒤 원할 때만 켜요.</div>
+  </form>
+</div>
+
+<div class="app">
+  <header>
+    <div class="logo"><small>ourfuture studio</small><b>같이 보는 <span>방</span> · <span id="roomName"></span></b></div>
+    <div id="people"></div>
+    <span id="conn">● 연결됨</span>
+    <button class="hbtn" id="inviteBtn">🔗 초대</button>
+    <button class="hbtn" id="leaveBtn">🚪 방 바꾸기</button>
+  </header>
+  <main>
+    <section id="stage">
+      <div id="css"></div>
+      <div id="gl"></div>
+      <details class="camera-panel" id="cameraPanel">
+        <summary>앵글 선택 <span id="cameraAngleName">전체</span></summary>
+        <div class="camera-presets" role="group" aria-label="내 화면 앵글">
+          <button type="button" data-camera="screen" aria-pressed="false">화면 중심</button>
+          <button type="button" data-camera="all" aria-pressed="true">전체</button>
+          <button type="button" data-camera="left" aria-pressed="false">왼쪽</button>
+          <button type="button" data-camera="right" aria-pressed="false">오른쪽</button>
+        </div>
+        <div class="camera-zoom" role="group" aria-label="내 화면 확대와 축소">
+          <button type="button" id="cameraZoomIn" aria-label="화면 확대">＋ 확대</button>
+          <button type="button" id="cameraZoomOut" aria-label="화면 축소">－ 축소</button>
+          <button type="button" id="cameraReset">원래대로</button>
+        </div>
+        <p>내 화면에만 적용돼요.</p>
+      </details>
+      <div class="toast" id="toast"></div>
+      <div class="dict" id="dict"></div>
+      <div class="toolbar">
+        <button class="tb live" id="micBtn" aria-pressed="false">🎙️ <span class="lbl">음성 대화</span></button>
+        <button class="tb" id="sttBtn" aria-pressed="false">🗣️ <span class="lbl">받아쓰기</span></button>
+        <span class="sep"></span>
+        <button class="emoji" data-emoji="👏" aria-label="박수">👏</button>
+        <button class="emoji" data-emoji="😂" aria-label="웃음">😂</button>
+        <button class="emoji" data-emoji="❤️" aria-label="하트">❤️</button>
+        <button class="emoji" data-emoji="😮" aria-label="놀람">😮</button>
+        <button class="emoji" data-emoji="🔥" aria-label="불꽃">🔥</button>
+        <span class="sep"></span>
+        <button class="tb" id="shotBtn">📸 <span class="lbl">인증샷</span></button>
+      </div>
+    </section>
+    <aside>
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="chat" aria-selected="true">💬 대화</button>
+        <button class="tab" role="tab" data-tab="rec" aria-selected="false">📝 기록</button>
+        <button class="tab" role="tab" data-tab="vid" aria-selected="false">📺 영상</button>
+      </nav>
+      <div>
+        <section class="pane on" id="pane-chat" style="height:100%">
+          <div class="scroll" id="chatList"></div>
+          <p class="help" id="playerError" role="alert" style="margin:8px 14px" hidden></p>
+          <p class="help" id="voiceHelp" style="margin:8px 14px" hidden>다른 네트워크에서는 음성이 연결되지 않을 수 있어요.</p>
+          <form class="composer" id="chatForm">
+            <button type="button" class="ic" id="ttsBtn" aria-pressed="false" title="다른 사람 말 읽어 주기">🔊</button>
+            <input id="chatInput" maxlength="500" placeholder="메시지 입력…" autocomplete="off">
+            <button class="send" type="submit">보내기</button>
+          </form>
+        </section>
+        <section class="pane" id="pane-rec" style="height:100%">
+          <div class="scroll">
+            <div class="row"><h3>오늘의 기록</h3><button class="chip" id="mdBtn">⬇ 기록 내려받기 (.md)</button></div>
+            <div class="stats" id="stats"></div>
+            <div class="tl" id="timeline"></div>
+          </div>
+          <form class="composer" id="noteForm">
+            <input id="noteInput" maxlength="500" placeholder="📝 이 장면 메모 (영상 시간이 함께 저장돼요)" autocomplete="off">
+            <button class="send" type="submit">남기기</button>
+          </form>
+        </section>
+        <section class="pane" id="pane-vid" style="height:100%">
+          <div class="scroll">
+            <div class="row"><h3>함께 볼 영상</h3><button class="chip" id="syncBtn">⟳ 다시 맞추기</button></div>
+            <form class="composer" id="urlForm" style="padding:0;border:0;margin-bottom:10px">
+              <input id="urlInput" placeholder="유튜브 링크나 웹 주소 붙여넣기">
+              <button class="send" type="submit">함께 보기</button>
+            </form>
+            <section class="playback-card" aria-labelledby="playbackHeading">
+              <h3 id="playbackHeading">영상 컨트롤러</h3>
+              <p id="playbackStatus" class="playback-status" role="status">유튜브 링크를 넣으면 조작할 수 있어요.</p>
+              <div class="playback-time"><label for="playbackSeek">재생 위치</label><span id="playbackTime">0:00 / --:--</span></div>
+              <input id="playbackSeek" class="playback-range" type="range" min="0" max="1" step="1" value="0" disabled>
+              <div class="playback-buttons">
+                <button type="button" class="playback-button" data-playback-action="back" disabled>10초 뒤로</button>
+                <button type="button" class="playback-button primary" id="playbackToggle" data-playback-action="toggle" disabled>재생</button>
+                <button type="button" class="playback-button" data-playback-action="forward" disabled>10초 앞으로</button>
+              </div>
+              <button type="button" class="playback-button" data-playback-action="start" disabled>처음으로</button>
+              <div class="playback-volume">
+                <button type="button" class="playback-button" id="playbackMute" aria-pressed="false" disabled>음소거</button>
+                <input id="playbackVolume" class="playback-range" type="range" min="0" max="100" step="1" value="100" aria-label="내 기기 음량" disabled>
+                <output id="playbackVolumeValue" for="playbackVolume">100</output>
+              </div>
+              <p class="help">재생·멈춤과 위치 변경은 같은 방에 함께 적용돼요. 음량과 앵글은 내 화면에서만 바뀌어요.</p>
+            </section>
+            <p class="help">누군가 재생·멈춤·건너뛰기를 하면 모두의 화면이 같이 움직여요. <b>유튜브</b>는 가운데 큰 화면에서 재생되고, <b>다른 웹 주소</b>는 대화창에 “같이 보기 링크”로 올라가요(대부분의 사이트는 다른 페이지 안에 띄우는 것을 막아 두었어요).</p>
+            <div class="row" style="margin-top:16px"><h3>이 방에서 본 영상</h3></div>
+            <div class="vids" id="vidList"><p class="help">아직 없어요.</p></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="shotModal"><div class="mcard">
+  <h3>📸 인증샷</h3>
+  <img id="shotImg" alt="같이 보는 방 인증샷">
+  <p class="help" id="shotNote"></p>
+  <div class="mrow"><button class="mbtn" data-close>닫기</button><a class="mbtn primary" id="shotSave" download="같이보는방.png">저장하기</a></div>
+</div></div>
+<div class="modal" id="inviteModal"><div class="mcard" style="width:min(420px,100%);text-align:center">
+  <h3>🔗 친구 초대</h3>
+  <div id="qr"></div>
+  <p class="mono" id="inviteUrl"></p>
+  <p class="help">휴대폰으로 QR을 찍거나 초대 링크를 보내면 멀리 있는 친구도 이 방에 들어올 수 있어요. 링크를 아는 사람은 입장할 수 있으니 필요한 친구에게만 보내 주세요.</p>
+  <div class="mrow" style="justify-content:center"><button class="mbtn" id="copyBtn">주소 복사</button><button class="mbtn primary" data-close>닫기</button></div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = ts => { const d = new Date(ts * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const mmss = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+function toast(text) { const t = $('#toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
+
+const COLORS = ['#ffb86b', '#ff7aa8', '#8ab4ff', '#7be0c3', '#c59bff', '#ffd95e', '#ff8f6b', '#9fe07b'];
+const CHARACTERS = [{id:'person',name:'기본',emoji:'🙂'},{id:'bear',name:'곰',emoji:'🐻'},{id:'bunny',name:'토끼',emoji:'🐰'},{id:'cat',name:'고양이',emoji:'🐱'},{id:'penguin',name:'펭귄',emoji:'🐧'},{id:'robot',name:'로봇',emoji:'🤖'},{id:'tiger',name:'호랑이',emoji:'🐯'},{id:'chicken',name:'닭',emoji:'🐔'},{id:'dog',name:'강아지',emoji:'🐶'}];
+// 접속 id는 창(탭)마다 따로: 같은 PC에서 창 두 개로 들어와도 다른 사람이 된다
+const tabId = (() => { try { return sessionStorage.getItem('wp-id'); } catch { return null; } })() || uid();
+try { sessionStorage.setItem('wp-id', tabId); } catch {}
+const me = { id: tabId, name: '', color: '', character: 'person' };
+let roomName = new URLSearchParams(location.search).get('room') || store.get('wp-room') || 'lounge';
+const incomingInvite = { room: new URLSearchParams(location.search).get('room'), key: new URLSearchParams(location.hash.slice(1)).get('key') };
+let activeInviteKey = null;
+const inviteKeys = {
+  get(room) { try { return sessionStorage.getItem('wp-key:' + room) || store.get('wp-key:' + room); } catch { return store.get('wp-key:' + room); } },
+  set(room, key) { if (!key) return; try { sessionStorage.setItem('wp-key:' + room, key); } catch {} store.set('wp-key:' + room, key); }
+};
+const inviteFor = room => incomingInvite.room === room && incomingInvite.key ? incomingInvite.key : inviteKeys.get(room);
+
+/* ───────── 3D 라운지 ───────── */
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('#gl').appendChild(renderer.domElement);
+const cssRenderer = new CSS3DRenderer();
+$('#css').appendChild(cssRenderer.domElement);
+
+const scene = new THREE.Scene();
+const cssScene = new THREE.Scene();
+const BG = new THREE.Color('#130f20');
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 12, 30);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 80);
+camera.position.set(0, 3.1, 6.4);
+const controls = new OrbitControls(camera, cssRenderer.domElement);
+controls.target.set(0, 1.55, -1.6);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 3;
+controls.maxDistance = 11;
+controls.minPolarAngle = Math.PI * 0.25;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minAzimuthAngle = -Math.PI * 0.35;
+controls.maxAzimuthAngle = Math.PI * 0.35;
+
+// Camera choices stay in this browser. Jump directly, without camera animation.
+const CAMERA_VIEWS = {
+  screen: { name: '화면 중심' },
+  all: { name: '전체', position: [0, 3.1, 6.4], target: [0, 1.55, -1.6] },
+  left: { name: '왼쪽', position: [-5, 3.1, 4.8], target: [0, 1.55, -1.6] },
+  right: { name: '오른쪽', position: [5, 3.1, 4.8], target: [0, 1.55, -1.6] },
+};
+const cameraPanel = $('#cameraPanel'), cameraPresetButtons = $$('#cameraPanel [data-camera]');
+let cameraView = 'all', cameraViewZoom = 1, cameraFocusOnly = false;
+function updateCameraButtons() {
+  cameraPresetButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.camera === cameraView)));
+  $('#cameraAngleName').textContent = CAMERA_VIEWS[cameraView]?.name || '직접 조절';
+  const distance = camera.position.distanceTo(controls.target);
+  $('#cameraZoomIn').disabled = distance <= controls.minDistance + 0.01;
+  $('#cameraZoomOut').disabled = distance >= controls.maxDistance - 0.01;
+}
+function setLocalCamera(position, target) {
+  // Drain old OrbitControls damping before applying a button-selected position.
+  const damping = controls.enableDamping;
+  controls.enableDamping = false; controls.update();
+  controls.target.copy(target); camera.position.copy(position); controls.update();
+  controls.enableDamping = damping;
+  updateCameraButtons();
+}
+function applyCameraView(id, resetZoom = true, closePanel = true) {
+  const view = CAMERA_VIEWS[id]; if (!view) return;
+  cameraView = id; if (resetZoom) cameraViewZoom = 1;
+  cameraFocusOnly = id === 'screen';
+  for (const { av } of members.values()) av.g.visible = !cameraFocusOnly;
+  camera.fov = camera.aspect < 1 ? 66 : 50;
+  controls.maxPolarAngle = id === 'screen' ? Math.PI / 2 : Math.PI * 0.49;
+  let target, offset;
+  if (id === 'screen') {
+    // Fit both screen dimensions, including portrait widths, within orbit limits.
+    const extent = Math.max(SH, SW / camera.aspect) * 1.08;
+    const fitFov = THREE.MathUtils.radToDeg(2 * Math.atan(extent / (2 * controls.maxDistance)));
+    camera.fov = Math.max(camera.fov, fitFov);
+    const distance = extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    target = new THREE.Vector3(0, SY, SZ);
+    offset = new THREE.Vector3(0, 0, THREE.MathUtils.clamp(distance * cameraViewZoom, controls.minDistance, controls.maxDistance));
+  } else {
+    target = new THREE.Vector3(...view.target);
+    offset = new THREE.Vector3(...view.position).sub(target).multiplyScalar(cameraViewZoom);
+    offset.setLength(THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance));
+  }
+  camera.updateProjectionMatrix();
+  setLocalCamera(target.clone().add(offset), target);
+  if (closePanel) cameraPanel.open = false;
+}
+function zoomLocalCamera(factor) {
+  const target = controls.target.clone(), offset = camera.position.clone().sub(target);
+  const oldDistance = offset.length(); if (!oldDistance) return;
+  const distance = THREE.MathUtils.clamp(oldDistance * factor, controls.minDistance, controls.maxDistance);
+  cameraViewZoom *= distance / oldDistance;
+  setLocalCamera(target.clone().add(offset.setLength(distance)), target);
+}
+cameraPresetButtons.forEach(button => button.addEventListener('click', () => applyCameraView(button.dataset.camera)));
+$('#cameraZoomIn').addEventListener('click', () => zoomLocalCamera(0.84));
+$('#cameraZoomOut').addEventListener('click', () => zoomLocalCamera(1 / 0.84));
+$('#cameraReset').addEventListener('click', () => applyCameraView('all'));
+cameraPanel.addEventListener('pointerdown', event => event.stopPropagation());
+cameraPanel.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
+controls.addEventListener('start', () => { cameraView = 'custom'; updateCameraButtons(); });
+controls.addEventListener('change', updateCameraButtons);
+
+scene.add(new THREE.HemisphereLight(0xffd9b8, 0x2a1f40, 0.75));
+const key = new THREE.DirectionalLight(0xffe2c4, 1.1);
+key.position.set(3, 7, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 25 });
+key.shadow.bias = -0.0004;
+scene.add(key);
+
+const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra });
+const add = (parent, geo, mat, x = 0, y = 0, z = 0, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = shadow; parent.add(m); return m; };
+
+// 바닥·러그
+const floor = add(scene, new THREE.CircleGeometry(14, 96), std(0x2a2033, { roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2;
+const rug = add(scene, new THREE.CircleGeometry(4.6, 96), std(0x4a3358, { roughness: 1 }), 0, 0.006, 1.2);
+rug.rotation.x = -Math.PI / 2;
+const rugEdge = add(scene, new THREE.RingGeometry(4.45, 4.6, 96), std(0xffb86b, { roughness: 1 }), 0, 0.008, 1.2, false);
+rugEdge.rotation.x = -Math.PI / 2;
+
+// 큰 화면 (유튜브는 CSS3D 층에서 보이고, 3D 쪽은 그 자리에 구멍을 낸다)
+const SW = 5.2, SH = SW * 9 / 16, SY = 2.25, SZ = -2.6;
+const frame = add(scene, new THREE.BoxGeometry(SW + 0.24, SH + 0.24, 0.12), std(0x1a1524, { roughness: 0.4, metalness: 0.4 }), 0, SY, SZ - 0.07);
+const glow = add(scene, new THREE.RingGeometry(SW * 0.56, SW * 0.72, 64), new THREE.MeshBasicMaterial({ color: 0xffb86b, transparent: true, opacity: 0.05 }), 0, SY, SZ - 0.14, false);
+glow.scale.y = SH / SW * 1.35;
+const hole = add(scene, new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending, side: THREE.DoubleSide }), 0, SY, SZ, false);
+add(scene, new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), std(0x1a1524), -1.2, (SY - SH / 2) / 2, SZ - 0.1);
+add(scene, new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), std(0x1a1524), 1.2, (SY - SH / 2) / 2, SZ - 0.1);
+const screenEl = document.createElement('div');
+screenEl.className = 'screen';
+screenEl.innerHTML = `<div id="yt"></div>
+  <div class="placeholder" id="placeholder">
+    <h2>무엇을 같이 볼까요?</h2>
+    <p>유튜브 링크를 붙여넣으면 모두의 화면에서 함께 재생돼요</p>
+    <form id="screenForm"><input id="screenInput" placeholder="https://youtu.be/…"><button>함께 보기</button></form>
+  </div>`;
+const screenObj = new CSS3DObject(screenEl);
+// Keep OrbitControls from capturing pointer-up events over screen controls.
+screenEl.addEventListener('pointerdown', e => e.stopPropagation());
+screenObj.position.set(0, SY, SZ);
+screenObj.scale.setScalar(SW / 1280);
+cssScene.add(screenObj);
+
+// 좌석 (반원으로 8자리, 화면을 바라봄)
+const SEATS = 8;
+const SLOT = [3, 4, 2, 5, 1, 6, 0, 7]; // 가운데 자리부터 채운다
+const seatPos = i => { const a = THREE.MathUtils.degToRad(-52 + SLOT[i] * (104 / (SEATS - 1))); return new THREE.Vector3(Math.sin(a) * 4.0, 0, SZ + 0.6 + Math.cos(a) * 4.0); };
+const seatMeshes = [];
+for (let i = 0; i < SEATS; i++) {
+  const p = seatPos(i);
+  const bag = add(scene, new THREE.SphereGeometry(0.42, 32, 20), std(0x5b4670, { roughness: 0.95 }), p.x, 0.22, p.z);
+  bag.scale.set(1, 0.55, 1);
+  seatMeshes.push(bag);
+}
+
+// 장식: 화분, 스탠드, 줄 조명, 별
+function plant(x, z, s = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
+  add(g, new THREE.CylinderGeometry(0.28, 0.22, 0.5, 24), std(0xc8734d), 0, 0.25, 0);
+  [[0, 0.75, 0, 0.38], [0.18, 1.0, 0.05, 0.3], [-0.16, 1.05, -0.04, 0.28], [0.02, 1.28, 0, 0.24]].forEach(([px, py, pz, r]) =>
+    add(g, new THREE.IcosahedronGeometry(r, 0), std(0x3f9d63, { flatShading: true }), px, py, pz));
+}
+plant(-3.9, -2.2, 1.1); plant(3.9, -2.2, 1.0); plant(-5.2, 2.6, 0.9);
+function lamp(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  add(g, new THREE.CylinderGeometry(0.18, 0.22, 0.05, 24), std(0x2a2234), 0, 0.025, 0);
+  add(g, new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), std(0x2a2234), 0, 0.87, 0);
+  add(g, new THREE.CylinderGeometry(0.2, 0.32, 0.36, 32, 1, true), std(0xffe3bd, { emissive: 0xffb86b, emissiveIntensity: 0.9, side: THREE.DoubleSide }), 0, 1.82, 0, false);
+  const l = new THREE.PointLight(0xffb86b, 6, 6, 1.6); l.position.set(0, 1.7, 0); g.add(l);
+}
+lamp(-4.6, 0.4); lamp(4.6, 0.4);
+const bulbs = [];
+for (const side of [-1, 1]) {
+  for (let i = 0; i <= 14; i++) {
+    const u = i / 14, x = side * (3.2 + u * 2.6), z = -2.4 + u * 5.2, y = 4.1 - Math.sin(u * Math.PI) * 0.7;
+    const b = add(scene, new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshBasicMaterial({ color: [0xffd27a, 0xff9fc2, 0x9fd8ff][i % 3] }), x, y, z, false);
+    bulbs.push(b);
+  }
+}
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(600 * 3);
+for (let i = 0; i < 600; i++) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 8; starPos.set([Math.cos(a) * r, 3 + Math.random() * 14, Math.sin(a) * r], i * 3); }
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff1d6, size: 0.06, transparent: true, opacity: 0.8, fog: false })));
+
+/* 캔버스 글자 스프라이트 */
+const FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function spriteFrom(canvas, height) {
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, toneMapped: false, fog: false }));
+  s.scale.set(height * canvas.width / canvas.height, height, 1);
+  return s;
+}
+function makeLabel(text, color) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = `700 40px ${FONT}`;
+  x.font = font; const w = Math.ceil(x.measureText(text).width) + 64; c.width = w; c.height = 72;
+  x.font = font; x.fillStyle = 'rgba(19,15,32,.82)'; x.beginPath(); x.roundRect(2, 2, w - 4, 68, 34); x.fill();
+  x.fillStyle = color; x.beginPath(); x.arc(30, 36, 9, 0, 7); x.fill();
+  x.fillStyle = '#f3eefc'; x.textBaseline = 'middle'; x.fillText(text, 48, 38);
+  return spriteFrom(c, 0.2);
+}
+function makeBubble(text) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = `500 34px ${FONT}`, maxW = 420;
+  x.font = font;
+  const lines = []; let line = '';
+  for (const ch of text) { if (x.measureText(line + ch).width > maxW) { lines.push(line); line = ch; if (lines.length === 3) break; } else line += ch; }
+  if (lines.length < 3 && line) lines.push(line);
+  if (lines.length === 3 && lines.join('').length < text.length) lines[2] = lines[2].slice(0, -1) + '…';
+  const w = Math.min(maxW, Math.max(...lines.map(l => x.measureText(l).width))) + 52, h = lines.length * 46 + 34;
+  c.width = w; c.height = h + 22;
+  x.font = font; x.fillStyle = '#fffaf2'; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill();
+  x.beginPath(); x.moveTo(w / 2 - 16, h - 1); x.lineTo(w / 2, h + 20); x.lineTo(w / 2 + 16, h - 1); x.fill();
+  x.fillStyle = '#2a2034'; x.textBaseline = 'top'; lines.forEach((l, i) => x.fillText(l, 26, 20 + i * 46));
+  return spriteFrom(c, 0.0038 * c.height);
+}
+function makeEmoji(e) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); x.font = `96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70);
+  return spriteFrom(c, 0.5);
+}
+
+/* 아바타 */
+const members = new Map(); // id -> {info, av}
+const screenCenter = new THREE.Vector3(0, SY, SZ);
+const avatarRoundGeometry = new THREE.SphereGeometry(1, 20, 14);
+function avatarOval(parent, material, x, y, z, sx, sy, sz) {
+  const mesh = add(parent, avatarRoundGeometry, material, x, y, z);
+  mesh.scale.set(sx, sy, sz);
+  return mesh;
+}
+function avatarCurve(parent, material, points, radius = 0.012) {
+  const path = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
+  return add(parent, new THREE.TubeGeometry(path, 24, radius, 6, false), material);
+}
+function buildAvatar(m) {
+  const g = new THREE.Group();
+  const p = seatPos(m.seat); g.position.copy(p);
+  g.lookAt(screenCenter.x, 0, screenCenter.z);
+  const col = new THREE.Color(m.color);
+  const character = ['bear', 'bunny', 'cat', 'penguin', 'robot', 'tiger', 'chicken', 'dog'].includes(m.character) ? m.character : 'person';
+  const main = std(col, { roughness: 0.7 });
+  const soft = std(col.clone().lerp(new THREE.Color('#fff3df'), 0.45), { roughness: 0.9 });
+  const cream = std('#fff1d9', { roughness: 0.85 });
+  const dark = std('#292534', { roughness: 0.6 });
+  const eye = std('#24202d', { roughness: 0.25 });
+  const white = std('#fffaf1', { roughness: 0.4 });
+  const pink = std('#ef9cab', { roughness: 0.8 });
+  const accent = std(col.clone().lerp(new THREE.Color('#fff3df'), 0.2), { roughness: 0.75 });
+  let body;
+  const headG = new THREE.Group(); headG.position.y = 1.17; g.add(headG);
+  // Local +Z faces the screen. Ears, tails and accessories also read from behind.
+  const eyes = (spread = 0.075, y = 0.025, z = 0.216, material = eye) => {
+    for (const side of [-1, 1]) {
+      avatarOval(headG, material, side * spread, y, z, 0.023, 0.029, 0.017);
+      avatarOval(headG, white, side * spread - 0.006, y + 0.009, z + 0.014, 0.006, 0.007, 0.004);
+    }
+  };
+  const cheeks = (y = -0.045, z = 0.208, spread = 0.132) => {
+    for (const side of [-1, 1]) avatarOval(headG, pink, side * spread, y, z, 0.037, 0.019, 0.012);
+  };
+  const smile = (y = -0.075, z = 0.227, width = 0.043, material = eye) => {
+    avatarCurve(headG, material, [[-width, y + 0.012, z], [0, y - 0.006, z + 0.006], [width, y + 0.012, z]], 0.008);
+  };
+  const paws = (material, sx = 0.12, sz = 0.16) => {
+    for (const side of [-1, 1]) avatarOval(g, material, side * 0.145, 0.335, 0.16, sx, 0.09, sz);
+  };
+
+  if (character === 'bear') {
+    body = avatarOval(g, main, 0, 0.685, 0, 0.275, 0.345, 0.245);
+    avatarOval(g, cream, 0, 0.67, 0.205, 0.17, 0.215, 0.065);
+    avatarOval(headG, soft, 0, 0, 0, 0.265, 0.24, 0.235);
+    for (const side of [-1, 1]) {
+      avatarOval(headG, soft, side * 0.205, 0.175, -0.005, 0.11, 0.115, 0.085);
+      avatarOval(headG, pink, side * 0.205, 0.18, 0.067, 0.063, 0.066, 0.022);
+      avatarOval(g, main, side * 0.275, 0.69, 0.015, 0.105, 0.21, 0.11).rotation.z = side * 0.24;
+    }
+    avatarOval(g, soft, 0, 0.535, -0.255, 0.09, 0.09, 0.085);
+    paws(soft, 0.13, 0.16);
+    avatarOval(headG, cream, 0, -0.08, 0.218, 0.13, 0.09, 0.075);
+    eyes(0.087, 0.035, 0.218);
+    avatarOval(headG, eye, 0, -0.05, 0.294, 0.039, 0.027, 0.022);
+    smile(-0.11, 0.289, 0.038);
+    // A small bow is visible at the neck without covering the face.
+    for (const side of [-1, 1]) avatarOval(g, accent, side * 0.075, 0.97, 0.19, 0.09, 0.055, 0.045).rotation.z = side * 0.3;
+    avatarOval(g, cream, 0, 0.97, 0.215, 0.034, 0.035, 0.027);
+  } else if (character === 'bunny') {
+    body = avatarOval(g, main, 0, 0.69, 0, 0.24, 0.34, 0.22);
+    avatarOval(g, cream, 0, 0.66, 0.18, 0.15, 0.21, 0.065);
+    avatarOval(headG, soft, 0, 0, 0, 0.235, 0.225, 0.22);
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Group(); ear.position.set(side * 0.105, 0.235, -0.01); ear.rotation.z = -side * 0.19; headG.add(ear);
+      avatarOval(ear, soft, 0, 0, 0, 0.068, 0.175, 0.063);
+      avatarOval(ear, pink, 0, 0.013, 0.05, 0.034, 0.125, 0.019);
+      avatarOval(g, main, side * 0.235, 0.69, 0.02, 0.075, 0.205, 0.09).rotation.z = side * 0.16;
+    }
+    avatarOval(g, cream, 0, 0.54, -0.245, 0.12, 0.115, 0.105);
+    paws(soft, 0.115, 0.19);
+    eyes(); cheeks();
+    avatarOval(headG, pink, 0, -0.042, 0.229, 0.025, 0.019, 0.017);
+    smile(-0.079, 0.221, 0.037);
+  } else if (character === 'cat') {
+    body = avatarOval(g, main, 0, 0.68, 0, 0.245, 0.335, 0.22);
+    avatarOval(g, cream, 0, 0.73, 0.19, 0.13, 0.17, 0.05);
+    avatarOval(headG, soft, 0, 0, 0, 0.255, 0.22, 0.215);
+    for (const side of [-1, 1]) {
+      const ear = add(headG, new THREE.ConeGeometry(0.115, 0.24, 3), soft, side * 0.17, 0.175, -0.018);
+      ear.rotation.z = -side * 0.19;
+      const inner = add(headG, new THREE.ConeGeometry(0.064, 0.147, 3), pink, side * 0.172, 0.191, 0.069);
+      inner.rotation.z = -side * 0.19;
+      avatarOval(g, main, side * 0.235, 0.67, 0.045, 0.075, 0.19, 0.09);
+      for (const y of [-0.045, -0.082]) avatarCurve(headG, cream, [[side * 0.115, y, 0.214], [side * 0.225, y + 0.005, 0.203]], 0.007);
+    }
+    avatarCurve(g, main, [[0, 0.48, -0.17], [-0.13, 0.58, -0.34], [-0.32, 0.76, -0.35], [-0.36, 0.94, -0.24], [-0.28, 0.985, -0.18]], 0.047);
+    avatarOval(g, soft, -0.28, 0.985, -0.18, 0.052, 0.055, 0.052);
+    paws(soft, 0.115, 0.15);
+    avatarOval(headG, cream, 0, -0.067, 0.19, 0.10, 0.06, 0.055);
+    eyes(0.083, 0.028, 0.205);
+    avatarOval(headG, pink, 0, -0.044, 0.247, 0.025, 0.019, 0.015);
+    smile(-0.082, 0.24, 0.034);
+    const collar = add(g, new THREE.TorusGeometry(0.175, 0.029, 8, 24), accent, 0, 0.965, 0); collar.rotation.x = Math.PI / 2;
+    avatarOval(g, cream, 0, 0.936, 0.194, 0.035, 0.04, 0.025);
+  } else if (character === 'tiger') {
+    const fur = std('#e8a04d', { roughness: 0.9 });
+    const stripe = std('#3d302d', { roughness: 0.9 });
+    body = avatarOval(g, fur, 0, 0.685, 0, 0.265, 0.335, 0.235);
+    avatarOval(g, cream, 0, 0.67, 0.197, 0.16, 0.21, 0.062);
+    avatarOval(headG, fur, 0, 0, 0, 0.265, 0.24, 0.235);
+    for (const side of [-1, 1]) {
+      avatarOval(headG, fur, side * 0.205, 0.175, -0.005, 0.10, 0.11, 0.085);
+      avatarOval(headG, stripe, side * 0.205, 0.18, 0.065, 0.069, 0.075, 0.025);
+      avatarOval(headG, cream, side * 0.205, 0.18, 0.085, 0.043, 0.047, 0.012);
+      avatarOval(g, fur, side * 0.26, 0.69, 0.015, 0.09, 0.20, 0.10).rotation.z = side * 0.18;
+      avatarCurve(headG, stripe, [[side * 0.20, 0.12, -0.115], [side * 0.247, 0.055, -0.055], [side * 0.253, 0, 0.025]], 0.014);
+      avatarCurve(headG, stripe, [[side * 0.16, 0.12, -0.155], [side * 0.21, 0.03, -0.14], [side * 0.229, -0.045, -0.096]], 0.013);
+      avatarCurve(headG, stripe, [[side * 0.195, -0.028, 0.153], [side * 0.232, -0.06, 0.091]], 0.013);
+      // Follow the oval's surface so the back stripes stay attached to the fur.
+      for (const y of [0.55, 0.69, 0.83]) {
+        const points = [[side * 0.03, y - 0.02], [side * 0.12, y], [side * 0.21, y + 0.035]].map(([x, py]) =>
+          [x, py, -0.235 * Math.sqrt(Math.max(0.02, 1 - (x / 0.265) ** 2 - ((py - 0.685) / 0.335) ** 2)) - 0.005]);
+        avatarCurve(g, stripe, points, 0.013);
+      }
+    }
+    avatarCurve(headG, stripe, [[0, 0.229, -0.071], [0, 0.17, -0.17], [0, 0.095, -0.22]], 0.016);
+    avatarCurve(headG, stripe, [[-0.08, 0.17, 0.152], [0, 0.13, 0.202], [0.08, 0.17, 0.152]], 0.013);
+    const tail = avatarCurve(g, fur, [[0, 0.50, -0.19], [-0.10, 0.53, -0.35], [-0.36, 0.66, -0.43], [-0.44, 0.91, -0.36], [-0.37, 1, -0.25]], 0.043);
+    const tailPath = tail.geometry.parameters.path;
+    for (const t of [0.3, 0.53, 0.76]) {
+      const point = tailPath.getPointAt(t), band = add(g, new THREE.TorusGeometry(0.044, 0.012, 6, 14), stripe, point.x, point.y, point.z);
+      band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tailPath.getTangentAt(t).normalize());
+    }
+    avatarOval(g, stripe, -0.37, 1, -0.25, 0.05, 0.055, 0.05);
+    paws(fur, 0.13, 0.16);
+    avatarOval(headG, cream, 0, -0.08, 0.222, 0.13, 0.085, 0.075);
+    eyes(0.087, 0.035, 0.218);
+    avatarOval(headG, stripe, 0, -0.052, 0.297, 0.037, 0.026, 0.022);
+    smile(-0.112, 0.291, 0.039, stripe);
+    add(g, new THREE.CylinderGeometry(0.18, 0.19, 0.075, 20), main, 0, 0.98, 0);
+    avatarOval(g, main, -0.09, 0.87, 0.21, 0.06, 0.14, 0.035);
+  } else if (character === 'chicken') {
+    const comb = std('#df5358', { roughness: 0.85 });
+    const gold = std('#efad45', { roughness: 0.75 });
+    const feather = std(col.clone().lerp(new THREE.Color('#fff4df'), 0.82), { roughness: 0.95 });
+    body = avatarOval(g, cream, 0, 0.69, 0, 0.27, 0.325, 0.25);
+    avatarOval(headG, cream, 0, 0, 0, 0.225, 0.235, 0.205);
+    for (const side of [-1, 1]) {
+      const wing = avatarOval(g, feather, side * 0.235, 0.72, 0, 0.115, 0.22, 0.155); wing.rotation.z = side * 0.24;
+      avatarOval(g, cream, side * 0.288, 0.65, -0.028, 0.075, 0.13, 0.12).rotation.z = side * 0.24;
+      add(g, new THREE.CylinderGeometry(0.033, 0.036, 0.11, 10), gold, side * 0.115, 0.39, 0.08);
+      avatarOval(g, gold, side * 0.115, 0.325, 0.16, 0.12, 0.045, 0.15);
+      avatarOval(headG, comb, side * 0.026, -0.115, 0.19, 0.032, 0.067, 0.032);
+      const plume = avatarOval(g, feather, side * 0.09, 0.80, -0.275, 0.075, 0.23, 0.06);
+      plume.rotation.set(-0.48, 0, -side * 0.34);
+    }
+    avatarOval(g, cream, 0, 0.84, -0.31, 0.075, 0.235, 0.065).rotation.x = -0.48;
+    // The whole crest belongs to headG and follows the existing head movement.
+    for (const [z, y, height] of [[-0.105, 0.225, 0.085], [0, 0.25, 0.105], [0.105, 0.218, 0.078]])
+      avatarOval(headG, comb, 0, y, z, 0.049, height, 0.07);
+    eyes(0.074, 0.042, 0.188); cheeks(-0.025, 0.174, 0.13);
+    const beak = add(headG, new THREE.ConeGeometry(0.067, 0.14, 12), gold, 0, -0.025, 0.238); beak.rotation.x = Math.PI / 2;
+    add(g, new THREE.CylinderGeometry(0.16, 0.18, 0.07, 20), main, 0, 0.99, 0);
+    avatarOval(g, main, -0.085, 0.90, 0.205, 0.056, 0.115, 0.03);
+  } else if (character === 'dog') {
+    const fur = std('#dbb18b', { roughness: 0.9 });
+    const earFur = std('#966b50', { roughness: 0.95 });
+    const tag = std('#f1c56c', { roughness: 0.45, metalness: 0.2 });
+    body = avatarOval(g, main, 0, 0.685, 0, 0.25, 0.335, 0.225);
+    avatarOval(g, cream, 0, 0.67, 0.19, 0.14, 0.19, 0.065);
+    avatarOval(headG, fur, 0, 0, 0, 0.25, 0.23, 0.22);
+    for (const side of [-1, 1]) {
+      // Broad upper ends overlap the skull; the long ears never float apart.
+      avatarOval(headG, earFur, side * 0.232, -0.065, -0.008, 0.092, 0.225, 0.077).rotation.z = side * 0.12;
+      avatarOval(g, main, side * 0.245, 0.70, 0.025, 0.085, 0.20, 0.10).rotation.z = side * 0.16;
+      avatarOval(g, fur, side * 0.265, 0.525, 0.045, 0.075, 0.075, 0.08);
+      avatarOval(headG, cream, side * 0.084, 0.093, 0.192, 0.038, 0.017, 0.014);
+    }
+    avatarCurve(g, earFur, [[0, 0.50, -0.185], [0.10, 0.55, -0.32], [0.20, 0.70, -0.35], [0.23, 0.86, -0.26], [0.20, 0.91, -0.17]], 0.052);
+    avatarOval(g, cream, 0.20, 0.91, -0.17, 0.058, 0.061, 0.058);
+    paws(fur, 0.125, 0.17);
+    avatarOval(headG, cream, 0, -0.075, 0.211, 0.125, 0.085, 0.10);
+    eyes(0.086, 0.031, 0.207);
+    avatarOval(headG, eye, 0, -0.052, 0.311, 0.041, 0.028, 0.023);
+    smile(-0.107, 0.302, 0.043);
+    avatarOval(headG, pink, 0.018, -0.139, 0.295, 0.023, 0.031, 0.013);
+    const collar = add(g, new THREE.TorusGeometry(0.177, 0.029, 8, 24), accent, 0, 0.98, 0); collar.rotation.x = Math.PI / 2;
+    avatarOval(g, tag, 0, 0.935, 0.20, 0.037, 0.043, 0.019);
+  } else if (character === 'penguin') {
+    const orange = std('#f7af48', { roughness: 0.7 });
+    body = avatarOval(g, dark, 0, 0.705, 0, 0.275, 0.38, 0.255);
+    avatarOval(g, cream, 0, 0.69, 0.205, 0.20, 0.285, 0.075);
+    avatarOval(headG, dark, 0, -0.015, 0, 0.235, 0.23, 0.22);
+    for (const side of [-1, 1]) {
+      avatarOval(headG, cream, side * 0.079, 0.006, 0.176, 0.118, 0.145, 0.082);
+      avatarOval(g, dark, side * 0.28, 0.71, 0, 0.085, 0.255, 0.11).rotation.z = side * 0.3;
+      avatarOval(g, orange, side * 0.145, 0.325, 0.17, 0.125, 0.055, 0.17);
+    }
+    eyes(0.077, 0.032, 0.257); cheeks(-0.045, 0.244, 0.137);
+    const beak = add(headG, new THREE.ConeGeometry(0.057, 0.135, 12), orange, 0, -0.054, 0.276); beak.rotation.x = Math.PI / 2;
+    avatarOval(g, dark, 0, 0.45, -0.235, 0.095, 0.075, 0.10);
+    add(g, new THREE.CylinderGeometry(0.225, 0.235, 0.105, 24), main, 0, 0.988, 0);
+    avatarOval(g, main, 0.115, 0.84, 0.25, 0.067, 0.19, 0.043).rotation.z = -0.18;
+    avatarOval(g, accent, 0.145, 0.692, 0.264, 0.069, 0.024, 0.044);
+  } else if (character === 'robot') {
+    const metal = std('#c9d6e5', { roughness: 0.4, metalness: 0.28 });
+    const glow = std(col.clone().lerp(new THREE.Color('#ffffff'), 0.55), { emissive: col, emissiveIntensity: 0.6, roughness: 0.3 });
+    body = add(g, new THREE.BoxGeometry(0.385, 0.43, 0.30), main, 0, 0.70, 0);
+    add(g, new THREE.BoxGeometry(0.24, 0.23, 0.035), metal, 0, 0.72, 0.167);
+    avatarOval(g, glow, 0, 0.75, 0.193, 0.047, 0.047, 0.016);
+    for (const side of [-1, 1]) {
+      avatarOval(g, metal, side * 0.245, 0.80, 0, 0.075, 0.075, 0.075);
+      add(g, new THREE.CylinderGeometry(0.052, 0.052, 0.22, 12), accent, side * 0.268, 0.65, 0);
+      avatarOval(g, metal, side * 0.268, 0.515, 0.015, 0.074, 0.075, 0.074);
+      add(g, new THREE.CylinderGeometry(0.058, 0.058, 0.15, 12), metal, side * 0.113, 0.43, 0);
+      add(g, new THREE.BoxGeometry(0.155, 0.105, 0.23), accent, side * 0.113, 0.327, 0.055);
+      const ear = add(headG, new THREE.CylinderGeometry(0.057, 0.057, 0.045, 16), accent, side * 0.218, 0, 0); ear.rotation.z = Math.PI / 2;
+    }
+    add(g, new THREE.BoxGeometry(0.255, 0.28, 0.095), accent, 0, 0.71, -0.19);
+    for (const y of [0.64, 0.71, 0.78]) add(g, new THREE.BoxGeometry(0.16, 0.017, 0.01), dark, 0, y, -0.244);
+    add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.11, 16), metal, 0, 0.98, 0);
+    add(headG, new THREE.BoxGeometry(0.395, 0.325, 0.32), metal);
+    add(headG, new THREE.BoxGeometry(0.306, 0.207, 0.025), dark, 0, -0.008, 0.171);
+    eyes(0.076, 0.023, 0.19, glow);
+    smile(-0.071, 0.19, 0.045, glow);
+    add(headG, new THREE.CylinderGeometry(0.017, 0.017, 0.14, 10), accent, 0, 0.23, 0);
+    avatarOval(headG, glow, 0, 0.325, 0, 0.046, 0.046, 0.046);
+  } else {
+    const skin = std('#f5d5bb', { roughness: 0.8 });
+    body = add(g, new THREE.CapsuleGeometry(0.23, 0.32, 8, 20), main, 0, 0.68, 0);
+    for (const side of [-1, 1]) {
+      avatarOval(g, main, side * 0.235, 0.70, 0, 0.08, 0.21, 0.09).rotation.z = side * 0.16;
+      avatarOval(g, skin, side * 0.259, 0.515, 0.014, 0.067, 0.069, 0.065);
+      avatarOval(g, dark, side * 0.12, 0.335, 0.115, 0.10, 0.08, 0.15);
+      avatarOval(headG, skin, side * 0.218, -0.005, 0, 0.043, 0.065, 0.045);
+    }
+    avatarOval(headG, skin, 0, 0, 0, 0.225, 0.23, 0.215);
+    eyes(0.073, 0.013, 0.205); cheeks(-0.057, 0.192, 0.135); smile(-0.083, 0.205);
+    const hat = add(headG, new THREE.SphereGeometry(0.237, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.46), main, 0, 0.035, -0.008);
+    hat.scale.y = 0.9;
+    const brim = add(headG, new THREE.TorusGeometry(0.224, 0.031, 8, 32), accent, 0, 0.09, -0.008); brim.rotation.x = Math.PI / 2;
+    avatarOval(headG, cream, 0, 0.295, -0.008, 0.065, 0.065, 0.065);
+    for (const side of [-1, 1]) avatarCurve(headG, accent, [[side * 0.12, 0.075, -0.21], [side * 0.095, 0.18, -0.17], [side * 0.04, 0.24, -0.10]], 0.009);
+    add(g, new THREE.CylinderGeometry(0.17, 0.18, 0.075, 20), cream, 0, 0.99, 0);
+    avatarOval(g, cream, -0.09, 0.87, 0.20, 0.06, 0.14, 0.035);
+  }
+  const ring = add(g, new THREE.TorusGeometry(0.5, 0.025, 10, 64), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0 }), 0, 0.06, 0, false);
+  ring.rotation.x = Math.PI / 2;
+  const label = makeLabel(m.id === me.id ? `${m.name} (나)` : m.name, m.color);
+  label.position.y = character === 'bunny' ? 1.75 : character === 'robot' ? 1.70 : character === 'person' ? 1.67 : character === 'chicken' ? 1.69 : character === 'tiger' ? 1.66 : 1.64; g.add(label);
+  scene.add(g);
+  seatMeshes[m.seat].material.dispose();
+  seatMeshes[m.seat].material = std(col.clone().lerp(new THREE.Color('#3a2c48'), 0.55), { roughness: 0.95 });
+  return { g, headG, body, ring, label, bubble: null, bubbleUntil: 0, level: 0, phase: Math.random() * 6, mic: m.mic, talkPulse: 0 };
+}
+function removeAvatar(id) {
+  const m = members.get(id); if (!m) return;
+  scene.remove(m.av.g);
+  const geometries = new Set(), materials = new Set();
+  m.av.g.traverse(part => { if (part.geometry && part.geometry !== avatarRoundGeometry) geometries.add(part.geometry); for (const material of [part.material].flat().filter(Boolean)) materials.add(material); });
+  geometries.forEach(geometry => geometry.dispose());
+  materials.forEach(material => { material.map?.dispose(); material.dispose(); });
+  seatMeshes[m.info.seat].material.dispose();
+  seatMeshes[m.info.seat].material = std(0x5b4670, { roughness: 0.95 });
+  members.delete(id);
+}
+function sayBubble(id, text) {
+  const m = members.get(id); if (!m) return;
+  const av = m.av;
+  if (av.bubble) av.g.remove(av.bubble);
+  // 옆자리끼리 말풍선이 겹치지 않게 한 칸씩 번갈아 높이를 다르게
+  const lift = (SLOT[m.info.seat] % 2) * 0.48;
+  av.bubble = makeBubble(text); av.bubble.position.y = 1.86 + lift + av.bubble.scale.y / 2; av.g.add(av.bubble);
+  av.bubbleUntil = performance.now() + 6000; av.talkPulse = 1;
+}
+const floaters = [];
+function react(id, emoji) {
+  const av = members.get(id)?.av; if (!av) return;
+  const s = makeEmoji(emoji); s.position.set((Math.random() - 0.5) * 0.3, 1.5, 0); av.g.add(s);
+  floaters.push({ s, av, born: performance.now() });
+}
+
+/* 루프 */
+const clock = new THREE.Clock();
+function loop() {
+  const t = clock.getElapsedTime(), now = performance.now();
+  for (const [id, m] of members) {
+    const av = m.av;
+    av.level = meterLevel(id);
+    av.headG.position.y = 1.17 + Math.sin(t * 1.6 + av.phase) * 0.012 + av.level * 0.04;
+    av.headG.rotation.z = Math.sin(t * 0.9 + av.phase) * 0.04;
+    av.talkPulse *= 0.96;
+    const glowAmt = Math.min(1, av.level * 2.2 + av.talkPulse * 0.6);
+    av.ring.material.opacity = (av.mic ? 0.25 : 0) + glowAmt * 0.75;
+    av.ring.scale.setScalar(1 + glowAmt * 0.18);
+    if (av.bubble) {
+      const left = av.bubbleUntil - now;
+      av.bubble.material.opacity = Math.min(1, left / 600);
+      if (left <= 0) { av.g.remove(av.bubble); av.bubble = null; }
+    }
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i], a = (now - f.born) / 1800;
+    f.s.position.y = 1.5 + a * 1.1; f.s.material.opacity = 1 - a * a;
+    f.s.scale.setScalar(0.5 * (0.7 + Math.min(a * 4, 1) * 0.3));
+    if (a >= 1) { f.av.g.remove(f.s); floaters.splice(i, 1); }
+  }
+  bulbs.forEach((b, i) => b.material.color.offsetHSL(0, 0, Math.sin(t * 2 + i) * 0.002));
+  glow.material.opacity = 0.04 + Math.sin(t * 0.8) * 0.015;
+  controls.update();
+  renderer.render(scene, camera);
+  cssRenderer.render(cssScene, camera);
+  requestAnimationFrame(loop);
+}
+function resize() {
+  const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+  renderer.setSize(r.width, r.height, false); cssRenderer.setSize(r.width, r.height);
+  camera.aspect = r.width / r.height;
+  camera.fov = r.width / r.height < 1 ? 66 : 50;
+  if (cameraView === 'screen') applyCameraView('screen', false, false);
+  else camera.updateProjectionMatrix();
+  updateCameraButtons();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ───────── 서버 연결 ───────── */
+let es = null, logAll = [], titles = {};
+async function apiJson(path, options = {}) {
+  const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined, ...options });
+  let value = null;
+  if (response.status !== 204) { try { value = await response.json(); } catch {} }
+  if (!response.ok) throw Object.assign(new Error(value?.error || value?.message || '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.'), { status: response.status });
+  return value;
+}
+function connectionEnded(error, connection = es) {
+  if (connection && es !== connection) return;
+  connection?.close(); es = null;
+  leaveRoom(); $('#conn').textContent = '● 연결 종료'; $('#conn').classList.add('off');
+  showJoin(error.message || '방 연결이 끝났어요. 초대 링크로 다시 들어와 주세요.');
+}
+const send = async msg => {
+  if (!es) return;
+  const connection = es, targetRoom = roomName;
+  try { return await apiJson('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...msg, room: targetRoom, from: me.id }) }); }
+  catch (error) { if ([401, 403, 410].includes(error.status)) connectionEnded(error, connection); else { if (error.status === 409 && msg.type === 'rtc') closePeer(msg.to); toast(error.message || '보내지 못했어요. 연결을 확인해 주세요.'); } }
+};
+function reconcileMembers(roster) {
+  if (!Array.isArray(roster)) return;
+  const present = new Set(roster.map(info => info.id));
+  for (const id of [...members.keys()]) if (!present.has(id)) { removeAvatar(id); closePeer(id); }
+  for (const info of roster) {
+    const current = members.get(info.id);
+    if (!current) { addMember(info); if (micStream && info.id !== me.id) offerTo(info.id); continue; }
+    if (current.info.mic && !info.mic) closeIncoming(info.id);
+    if (current.info.seat !== info.seat || current.info.name !== info.name || current.info.color !== info.color || (current.info.character || 'person') !== (info.character || 'person')) addMember(info);
+    const next = members.get(info.id); next.info = { ...next.info, ...info }; next.av.mic = !!info.mic;
+  }
+  renderPeople();
+}
+function connect(joined) {
+  es?.close();
+  const targetRoom = roomName;
+  const connection = { closed: false, timer: null, controller: null, cursor: Number(joined.cursor) || 0,
+    close() { this.closed = true; clearTimeout(this.timer); this.controller?.abort(); } };
+  es = connection;
+  onMsg({ type: 'hello', ...joined });
+  $('#conn').textContent = '● 연결됨'; $('#conn').classList.remove('off');
+  let failures = 0;
+  const poll = async () => {
+    if (connection.closed || es !== connection) return;
+    connection.controller = new AbortController(); let retry = 1300;
+    const timeout = setTimeout(() => connection.controller?.abort(), 20000);
+    try {
+      const q = new URLSearchParams({ room: targetRoom, id: me.id, after: String(connection.cursor) });
+      const result = await apiJson('/api/poll?' + q, { signal: connection.controller.signal });
+      if (connection.closed || es !== connection) return;
+      if (!Array.isArray(result?.members) || !result.members.some(info => info.id === me.id)) throw Object.assign(new Error('방 연결이 만료됐어요. 다시 입장해 주세요.'), { status: 410 });
+      for (const entry of result.events || []) {
+        const seq = Number(entry.seq); if (!Number.isSafeInteger(seq) || seq <= connection.cursor) continue;
+        if (entry.message && typeof entry.message === 'object') onMsg(entry.message);
+        connection.cursor = seq;
+      }
+      const cursor = Number(result.cursor); if (Number.isSafeInteger(cursor)) connection.cursor = Math.max(connection.cursor, cursor);
+      reconcileMembers(result.members); failures = 0;
+      $('#conn').textContent = '● 연결됨'; $('#conn').classList.remove('off');
+    } catch (error) {
+      if (connection.closed || es !== connection) return;
+      if ([401, 403, 409, 410].includes(error.status)) { connectionEnded(error, connection); return; }
+      failures++; retry = Math.min(8000, 1500 * failures);
+      $('#conn').textContent = '● 다시 연결 중…'; $('#conn').classList.add('off');
+    } finally {
+      clearTimeout(timeout); connection.controller = null;
+      if (!connection.closed && es === connection) connection.timer = setTimeout(poll, retry);
+    }
+  };
+  connection.timer = setTimeout(poll, 100);
+}
+
+function onMsg(m) {
+  switch (m.type) {
+    case 'hello': {
+      for (const id of [...members.keys()]) removeAvatar(id);
+      m.members.forEach(addMember);
+      titles = m.titles || {};
+      logAll = m.log || [];
+      renderAllLogs();
+      if (m.video) applyVideo({ ...m.video, at: performance.now() });
+      if (micStream) members.forEach((_, id) => id !== me.id && offerTo(id));
+      break;
+    }
+    case 'join':
+      addMember(m.member); pushLog(m.entry);
+      if (micStream) offerTo(m.member.id);
+      break;
+    case 'leave':
+      removeAvatar(m.id); closePeer(m.id); pushLog(m.entry); renderPeople();
+      break;
+    case 'chat': case 'link':
+      pushLog(m);
+      if (m.from !== me.id) { sayBubble(m.from, m.text); speak(m); }
+      else sayBubble(m.from, m.text);
+      break;
+    case 'note': pushLog(m); break;
+    case 'video': pushLog(m); break;
+    case 'sync':
+      applyVideo({ ...m, at: performance.now() });
+      toast(`${m.name}님이 ${m.playing ? '재생' : '멈춤'} · ${mmss(m.t)}`);
+      break;
+    case 'title': titles[m.id] = m.title; renderAllLogs(); break;
+    case 'react': react(m.from, m.emoji); break;
+    case 'mic': {
+      const mm = members.get(m.from); if (mm) { mm.info.mic = m.on; mm.av.mic = m.on; }
+      if (!m.on) closeIncoming(m.from);
+      renderPeople();
+      break;
+    }
+    case 'rtc': onRtc(m); break;
+  }
+}
+function addMember(info) {
+  if (members.has(info.id)) removeAvatar(info.id);
+  const av = buildAvatar(info); av.g.visible = !cameraFocusOnly;
+  members.set(info.id, { info, av });
+  renderPeople();
+}
+function renderPeople() {
+  $('#people').innerHTML = [...members.values()].sort((a, b) => a.info.seat - b.info.seat).map(({ info }) =>
+    `<span class="person ${info.id === me.id ? 'me' : ''}"><i style="background:${info.color}"></i>${esc(info.name)}${info.mic ? ' 🎙️' : ''}</span>`).join('');
+}
+
+/* ───────── 대화·기록 화면 ───────── */
+const isToday = ts => new Date(ts * 1000).toDateString() === new Date().toDateString();
+const titleOf = id => titles[id] || `영상 ${id}`;
+function pushLog(e) { if (!e) return; logAll.push(e); appendChat(e, true); renderRecord(); renderVideos(); }
+function renderAllLogs() { $('#chatList').innerHTML = ''; logAll.forEach(e => appendChat(e, false)); scrollChat(); renderRecord(); renderVideos(); }
+function scrollChat() { const l = $('#chatList'); l.scrollTop = l.scrollHeight; }
+function vtChip(e) { return e.vid ? `<button class="vt" data-vid="${esc(e.vid)}" data-t="${e.vt}" title="이 장면으로">▶ ${mmss(e.vt)}</button>` : ''; }
+function appendChat(e, scroll) {
+  const list = $('#chatList'); let html = '';
+  if (e.type === 'sys') html = `<div class="sys"><span>${esc(e.text)} · ${hhmm(e.ts)}</span></div>`;
+  else if (e.type === 'video') html = `<div class="sys"><span>📺 ${esc(e.name)}님이 「${esc(titleOf(e.vid))}」을(를) 틀었어요</span></div>`;
+  else if (e.type === 'chat' || e.type === 'link') {
+    const mine = e.from === me.id;
+    const body = e.type === 'link'
+      ? `🔗 같이 보기 링크<div class="linkcard"><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.url)}</a></div>`
+      : esc(e.text);
+    html = `<div class="msg ${mine ? 'mine' : ''}"><div class="who"><i style="background:${esc(e.color)}"></i><b>${esc(e.name)}</b><time>${hhmm(e.ts)}</time>${e.voice ? '🎙️' : ''}${vtChip(e)}</div><div class="bubble">${body}</div></div>`;
+  } else return;
+  list.insertAdjacentHTML('beforeend', html);
+  if (scroll) scrollChat();
+}
+function renderRecord() {
+  const today = logAll.filter(e => isToday(e.ts));
+  const people = new Set(today.filter(e => e.name).map(e => e.name));
+  members.forEach(m => people.add(m.info.name));
+  const vids = [...new Set(today.filter(e => e.type === 'video').map(e => e.vid))];
+  const talk = today.filter(e => e.type === 'chat' || e.type === 'link').length;
+  $('#stats').innerHTML = `<div><b>${people.size}</b><small>함께한 사람</small></div><div><b>${vids.length}</b><small>본 영상</small></div><div><b>${talk}</b><small>나눈 대화</small></div>`;
+  $('#timeline').innerHTML = today.slice(-200).map(e => {
+    const time = `<time>${hhmm(e.ts)}</time>`;
+    if (e.type === 'sys') return `<div>${time}${esc(e.text)}</div>`;
+    if (e.type === 'video') return `<div style="--c:var(--accent)">${time}📺 「${esc(titleOf(e.vid))}」 시작 (${esc(e.name)})</div>`;
+    if (e.type === 'note') return `<div style="--c:var(--accent-2)" class="note">${time}📝 <b>${esc(e.name)}</b> ${vtChip(e)}<br>${esc(e.text)}</div>`;
+    if (e.type === 'chat' || e.type === 'link') return `<div style="--c:${esc(e.color)}">${time}<b>${esc(e.name)}</b> ${esc(e.type === 'link' ? '🔗 ' + e.url : e.text)}</div>`;
+    return '';
+  }).join('') || '<p class="help">오늘 기록이 아직 없어요.</p>';
+}
+function renderVideos() {
+  const seen = new Map();
+  logAll.filter(e => e.type === 'video').forEach(e => seen.set(e.vid, e));
+  const list = [...seen.values()].reverse();
+  $('#vidList').innerHTML = list.length ? list.map(e => `<button class="vid" data-play="${esc(e.vid)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"><span>${esc(titleOf(e.vid))}<small>${esc(e.name)} · ${new Date(e.ts * 1000).toLocaleDateString('ko-KR')} ${hhmm(e.ts)}</small></span></button>`).join('') : '<p class="help">아직 없어요.</p>';
+}
+document.addEventListener('click', e => {
+  const vt = e.target.closest('.vt');
+  if (vt) { jumpTo(vt.dataset.vid, +vt.dataset.t); return; }
+  const pv = e.target.closest('[data-play]');
+  if (pv) shareVideo(pv.dataset.play);
+});
+$$('.tab').forEach(b => b.onclick = () => {
+  $$('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + b.dataset.tab));
+  if (b.dataset.tab === 'chat') scrollChat();
+});
+$('#chatForm').onsubmit = e => { e.preventDefault(); const v = $('#chatInput').value.trim(); if (!v) return; postText(v); $('#chatInput').value = ''; };
+$('#noteForm').onsubmit = e => {
+  e.preventDefault(); const v = $('#noteInput').value.trim(); if (!v) return;
+  send({ type: 'note', text: v }); $('#noteInput').value = ''; toast('📝 메모를 남겼어요');
+};
+function postText(text, voice = false) {
+  const id = ytId(text);
+  if (id && /^\S+$/.test(text)) return shareVideo(id);
+  if (/^https?:\/\/\S+$/.test(text)) return send({ type: 'link', url: text, text });
+  send({ type: 'chat', text, voice });
+}
+
+/* 기록 내려받기 */
+$('#mdBtn').onclick = () => {
+  const today = logAll.filter(e => isToday(e.ts));
+  const d = new Date();
+  const people = [...new Set(today.filter(e => e.name).map(e => e.name))];
+  const vids = [...new Set(today.filter(e => e.type === 'video').map(e => e.vid))];
+  const link = (id, t) => `https://youtu.be/${id}${t ? '?t=' + Math.floor(t) : ''}`;
+  const lines = [
+    `# 같이 보는 방 기록 — ${roomName}`, '',
+    `- 날짜: ${d.toLocaleDateString('ko-KR')}`,
+    `- 함께한 사람: ${people.join(', ') || '-'}`, '',
+    '## 본 영상', ...(vids.length ? vids.map(v => `- [${titleOf(v)}](${link(v)})`) : ['- 없음']), '',
+    '## 대화와 메모',
+    ...today.filter(e => ['chat', 'link', 'note', 'video'].includes(e.type)).map(e => {
+      const at = e.vid ? ` [${mmss(e.vt)}](${link(e.vid, e.vt)})` : '';
+      if (e.type === 'video') return `- ${hhmm(e.ts)} 📺 ${e.name}님이 「${titleOf(e.vid)}」을(를) 틀었어요`;
+      if (e.type === 'note') return `- ${hhmm(e.ts)}${at} 📝 **${e.name}** (메모): ${e.text}`;
+      if (e.type === 'link') return `- ${hhmm(e.ts)}${at} **${e.name}**: 🔗 <${e.url}>`;
+      return `- ${hhmm(e.ts)}${at} **${e.name}**${e.voice ? ' 🎙️' : ''}: ${e.text}`;
+    }), '', '_ourfuture studio · 같이 보는 방_', '',
+  ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }));
+  a.download = `같이보는방_${roomName}_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.md`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ───────── 유튜브 함께 보기 ───────── */
+function ytId(s) {
+  const m = String(s).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  return m ? m[1] : (/^[\w-]{11}$/.test(s) ? s : null);
+}
+let player = null, playerReady = false, video = null, applying = 0, lastTitleSent = '';
+const ytReady = new Promise(r => {
+  window.onYouTubeIframeAPIReady = r;
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+});
+const expectedT = v => v.playing ? v.t + (performance.now() - v.at) / 1000 : v.t;
+const thumb = new Image(); thumb.crossOrigin = 'anonymous'; let thumbOk = false;
+thumb.onload = () => { thumbOk = true; }; thumb.onerror = () => { thumbOk = false; };
+/* ───────── 영상 컨트롤러 ───────── */
+let playbackPending = false, playbackBlocked = false, playbackError = '', playbackRequest = 0, seekPreview = null;
+let localVolume = store.get('wp-volume') === null ? 100 : Math.max(0, Math.min(100, Number(store.get('wp-volume')) || 0));
+let localMuted = store.get('wp-muted') === 'true';
+function clampPlaybackTime(value, duration = 0) {
+  const numeric = Number(value), limit = Number.isFinite(duration) && duration > 0 ? duration : 31536000;
+  return Math.max(0, Math.min(limit, Number.isFinite(numeric) ? numeric : 0));
+}
+function samplePlayback() {
+  if (!video) return null;
+  const matching = playerReady && player?.getVideoData?.().video_id === video.id;
+  const rawDuration = matching ? Number(player.getDuration?.()) : 0;
+  const duration = Number.isFinite(rawDuration) && rawDuration > 0 ? Math.min(rawDuration, 31536000) : 0;
+  const rawTime = matching && !playbackBlocked && performance.now() >= applying ? Number(player.getCurrentTime?.()) : NaN;
+  const t = clampPlaybackTime(Number.isFinite(rawTime) ? rawTime : expectedT(video), duration);
+  return { id: video.id, playing: !!video.playing, t, duration };
+}
+function renderPlaybackControls() {
+  const current = samplePlayback(), ready = !!(current && playerReady && es);
+  $$('[data-playback-action]').forEach(button => { button.disabled = !ready || playbackPending; });
+  const toggleLabel = playbackBlocked && current?.playing ? '이 기기에서 재생' : current?.playing ? '일시정지' : '재생';
+  if ($('#playbackToggle').textContent !== toggleLabel) $('#playbackToggle').textContent = toggleLabel;
+  const status = playbackError || (!current ? '유튜브 링크를 넣으면 조작할 수 있어요.' : !playerReady ? '영상을 불러오는 중이에요.' : playbackPending ? '재생 상태를 함께 맞추고 있어요…' : playbackBlocked ? '자동 재생이 멈췄어요. 이 기기에서 재생을 눌러 주세요.' : current.playing ? '재생 중' : '일시정지');
+  if ($('#playbackStatus').textContent !== status) $('#playbackStatus').textContent = status;
+  const slider = $('#playbackSeek'), duration = current?.duration || 0;
+  slider.disabled = !ready || playbackPending || !duration;
+  slider.max = String(duration || 1);
+  const position = seekPreview === null ? current?.t || 0 : clampPlaybackTime(seekPreview, duration);
+  slider.value = String(position); slider.setAttribute('aria-valuetext', `${mmss(position)} / ${duration ? mmss(duration) : '길이 확인 중'}`);
+  $('#playbackTime').textContent = `${mmss(position)} / ${duration ? mmss(duration) : '--:--'}`;
+  $('#playbackMute').disabled = !ready; $('#playbackVolume').disabled = !ready;
+  const muteLabel = localMuted || localVolume === 0 ? '소리 켜기' : '음소거';
+  if ($('#playbackMute').textContent !== muteLabel) $('#playbackMute').textContent = muteLabel;
+  $('#playbackMute').setAttribute('aria-pressed', String(localMuted || localVolume === 0));
+  $('#playbackVolume').value = String(localVolume); $('#playbackVolumeValue').textContent = String(localVolume);
+}
+async function requestPlaybackUpdate(change) {
+  const current = samplePlayback();
+  if (!current || !playerReady || !es || playbackPending) return;
+  const connection = es, targetRoom = roomName, request = ++playbackRequest;
+  const before = { id: current.id, playing: current.playing, t: current.t, at: performance.now() };
+  const next = { id: current.id, playing: change.playing ?? current.playing, t: clampPlaybackTime(change.t ?? current.t, current.duration) };
+  playbackPending = true; seekPreview = null; playbackError = ''; renderPlaybackControls();
+  try {
+    await applyVideo({ ...next, at: performance.now() });
+    const result = await send({ type: 'sync', ...next });
+    if (result === undefined && es === connection && roomName === targetRoom && request === playbackRequest) {
+      const state = await apiJson('/api/state?room=' + encodeURIComponent(targetRoom) + '&id=' + encodeURIComponent(me.id));
+      if (es !== connection || request !== playbackRequest) return;
+      if (state.video) await applyVideo({ ...state.video, at: performance.now() });
+      else { video = null; player.stopVideo?.(); $('#placeholder').style.display = ''; }
+      toast('전송을 마치지 못해 서버의 재생 상태로 다시 맞췄어요.');
+    }
+  } catch (error) {
+    if (es === connection && request === playbackRequest) {
+      if (video?.id === next.id && video.t === next.t && video.playing === next.playing) await applyVideo(before);
+      playbackError = '공유 재생 상태를 확인하지 못했어요. 연결 후 다시 맞추기를 눌러 주세요.';
+      toast(error.message || playbackError);
+    }
+  } finally { if (request === playbackRequest) { playbackPending = false; renderPlaybackControls(); } }
+}
+function changePlayback(action, value) {
+  const current = samplePlayback(); if (!current || !playerReady || !es || playbackPending) return;
+  if (action === 'toggle' && playbackBlocked && current.playing) {
+    playbackBlocked = false; applyVideo({ id: current.id, playing: true, t: current.t, at: performance.now() }); renderPlaybackControls(); return;
+  }
+  const change = action === 'toggle' ? { playing: !current.playing, ...(!current.playing && current.duration && current.t >= current.duration - 0.5 ? { t: 0 } : {}) } : action === 'back' ? { t: current.t - 10 } : action === 'forward' ? { t: current.t + 10 } : action === 'start' ? { t: 0 } : action === 'seek' ? { t: value } : null;
+  if (change) return requestPlaybackUpdate(change);
+}
+function setPlayerVolume() {
+  if (!playerReady) return;
+  player.setVolume?.(localVolume);
+  if (localMuted || localVolume === 0) player.mute?.(); else player.unMute?.();
+}
+function applyLocalVolume(value) {
+  const numeric = Number(value); localVolume = Math.max(0, Math.min(100, Number.isFinite(numeric) ? numeric : 100));
+  localMuted = localVolume === 0; store.set('wp-volume', String(localVolume)); store.set('wp-muted', String(localMuted)); setPlayerVolume(); renderPlaybackControls();
+}
+function toggleLocalMute() {
+  if (localVolume === 0) { localVolume = 60; localMuted = false; } else localMuted = !localMuted;
+  store.set('wp-volume', String(localVolume)); store.set('wp-muted', String(localMuted)); setPlayerVolume(); renderPlaybackControls();
+}
+function resetPlaybackControls() { ++playbackRequest; playbackPending = false; playbackBlocked = false; playbackError = ''; seekPreview = null; renderPlaybackControls(); }
+$$('[data-playback-action]').forEach(button => button.addEventListener('click', () => changePlayback(button.dataset.playbackAction)));
+$('#playbackSeek').addEventListener('input', event => { seekPreview = Number(event.target.value); renderPlaybackControls(); });
+$('#playbackSeek').addEventListener('change', event => { const value = Number(event.target.value); seekPreview = null; changePlayback('seek', value); });
+$('#playbackSeek').addEventListener('pointercancel', () => { seekPreview = null; renderPlaybackControls(); });
+$('#playbackMute').addEventListener('click', toggleLocalMute);
+$('#playbackVolume').addEventListener('input', event => applyLocalVolume(event.target.value));
+setInterval(renderPlaybackControls, 500);
+renderPlaybackControls();
+/* ───────── 유튜브 플레이어 적용 ───────── */
+async function applyVideo(v) {
+  if (video?.id !== v.id) { $('#playerError').hidden = true; playbackError = ''; playbackBlocked = false; seekPreview = null; }
+  if (!v.playing) playbackBlocked = false;
+  video = v;
+  renderPlaybackControls();
+  $('#placeholder').style.display = 'none';
+  if (thumb.dataset.id !== v.id) { thumbOk = false; thumb.dataset.id = v.id; thumb.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`; }
+  if (v.title) titles[v.id] = v.title;
+  if (!player) {
+    await ytReady;
+    if (player) return applyVideo(video);
+    player = new YT.Player('yt', {
+      width: 1280, height: 720, videoId: v.id,
+      playerVars: { playsinline: 1, rel: 0, start: Math.floor(expectedT(v)), autoplay: v.playing ? 1 : 0, origin: location.origin },
+      events: { onReady: () => { playerReady = true; setPlayerVolume(); if (video) applyVideo(video); renderPlaybackControls(); }, onStateChange, onError: onPlayerError, onAutoplayBlocked: () => { if (video?.playing) { playbackBlocked = true; renderPlaybackControls(); } } },
+    });
+    return;
+  }
+  if (!playerReady) return;
+  applying = performance.now() + 1200;
+  const t = expectedT(v);
+  if (player.getVideoData?.().video_id !== v.id) {
+    v.playing ? player.loadVideoById(v.id, t) : player.cueVideoById(v.id, t);
+    return;
+  }
+  if (Math.abs(player.getCurrentTime() - t) > 1.5) player.seekTo(t, true);
+  const st = player.getPlayerState();
+  if (v.playing && st !== 1 && st !== 3) player.playVideo();
+  if (!v.playing && (st === 1 || st === 3)) player.pauseVideo();
+}
+function onPlayerError(e) {
+  const code = Number(e.data);
+  const detail = code === 153 ? '유튜브가 이 브라우저의 재생 출처를 확인하지 못했어요. 새로고침 후 다시 시도해 주세요.'
+    : [101, 150].includes(code) ? '이 영상은 다른 사이트에서 재생하는 것이 허용되지 않아요. 다른 영상을 선택해 주세요.'
+    : code === 100 ? '영상이 삭제되었거나 비공개 상태일 수 있어요. 다른 영상을 선택해 주세요.'
+    : '이 브라우저에서 영상을 재생하지 못했어요. 새로고침하거나 다른 영상을 선택해 주세요.';
+  const message = `유튜브 오류 ${Number.isFinite(code) ? code : '확인 필요'} · ${detail}`;
+  playbackError = message; renderPlaybackControls();
+  $('#playerError').textContent = message; $('#playerError').hidden = false; toast(message);
+}
+function onStateChange(e) {
+  if (e.data === 1) { $('#playerError').hidden = true; playbackError = ''; playbackBlocked = false; }
+  const id = player.getVideoData?.().video_id;
+  if (e.data === 1 && id && !titles[id] && lastTitleSent !== id) {
+    const title = player.getVideoData().title;
+    if (title) { lastTitleSent = id; titles[id] = title; send({ type: 'title', id, title }); renderAllLogs(); }
+  }
+  if (performance.now() < applying || !id) return;
+  if (e.data === 1 || e.data === 2 || e.data === 0) {
+    const v = { id, playing: e.data === 1, t: player.getCurrentTime() };
+    if (video && video.id === v.id && video.playing === v.playing && Math.abs(expectedT(video) - v.t) < 1) return;
+    video = { ...v, at: performance.now() }; renderPlaybackControls();
+    send({ type: 'sync', ...v });
+  }
+}
+function shareVideo(id, t = 0) {
+  const v = { id, playing: true, t };
+  applyVideo({ ...v, at: performance.now() });
+  send({ type: 'sync', ...v });
+  toast('📺 모두의 화면에서 재생해요');
+}
+function jumpTo(id, t) {
+  if (video?.id !== id) return shareVideo(id, t);
+  const v = { id, playing: true, t };
+  applyVideo({ ...v, at: performance.now() }); send({ type: 'sync', ...v });
+}
+$('#syncBtn').onclick = async () => {
+  try {
+    const s = await apiJson('/api/state?room=' + encodeURIComponent(roomName) + '&id=' + encodeURIComponent(me.id));
+    if (s.video) { applyVideo({ ...s.video, at: performance.now() }); toast('⟳ 방의 재생 위치에 맞췄어요'); } else toast('아직 재생 중인 영상이 없어요');
+  } catch (error) { if ([401, 403, 409, 410].includes(error.status)) connectionEnded(error); else toast(error.message); }
+};
+$('#urlForm').onsubmit = e => { e.preventDefault(); const v = $('#urlInput').value.trim(); if (!v) return; const id = ytId(v); id ? shareVideo(id) : /^https?:\/\//.test(v) ? send({ type: 'link', url: v, text: v }) : toast('유튜브 링크나 http로 시작하는 주소를 넣어 주세요'); $('#urlInput').value = ''; };
+const submitScreenVideo = e => { e.preventDefault(); const id = ytId(screenEl.querySelector('#screenInput').value.trim()); id ? shareVideo(id) : toast('유튜브 링크를 확인해 주세요'); };
+screenEl.addEventListener('submit', submitScreenVideo);
+// A transformed CSS3D form must also respond directly to a pointer tap.
+const screenSubmitButton = screenEl.querySelector('#screenForm button');
+screenSubmitButton.type = 'button';
+screenSubmitButton.addEventListener('click', submitScreenVideo);
+
+/* ───────── 음성 대화 (WebRTC, 같은 방 사람끼리 직접 연결) ───────── */
+let audioCtx = null, micStream = null;
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+let relayConfigured = false;
+async function refreshRtcConfig() {
+  try { const config = await apiJson('/api/rtc-config'); if (Array.isArray(config?.iceServers) && config.iceServers.length) ICE.iceServers = config.iceServers; relayConfigured = config?.relayConfigured === true; }
+  catch { relayConfigured = false; }
+  $('#voiceHelp').hidden = relayConfigured;
+  $('#micBtn').title = relayConfigured ? '음성 대화 켜기·끄기' : '다른 네트워크에서는 음성이 연결되지 않을 수 있어요.';
+}
+const pcs = new Map();      // key("보내는id>받는id") -> RTCPeerConnection
+const pendingIce = new Map();
+const meters = new Map();   // memberId -> {analyser, buf}
+const audios = new Map();   // memberId -> <audio>
+function meterFor(id, stream) {
+  if (!audioCtx) return;
+  const src = audioCtx.createMediaStreamSource(stream), an = audioCtx.createAnalyser();
+  an.fftSize = 512; src.connect(an); meters.set(id, { an, buf: new Uint8Array(an.fftSize) });
+}
+function meterLevel(id) {
+  const m = meters.get(id); if (!m) return 0;
+  m.an.getByteTimeDomainData(m.buf);
+  let sum = 0; for (const v of m.buf) { const d = (v - 128) / 128; sum += d * d; }
+  return Math.min(1, Math.max(0, Math.sqrt(sum / m.buf.length) * 6 - 0.08));
+}
+function newPc(key, peer) {
+  const pc = new RTCPeerConnection(ICE);
+  pc.onicecandidate = e => e.candidate && send({ type: 'rtc', to: peer, key, kind: 'ice', candidate: e.candidate });
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') toast(relayConfigured ? '음성 연결에 실패했어요. 네트워크를 확인하고 마이크를 다시 켜 주세요.' : '이 네트워크에서는 음성이 연결되지 않았어요. 다른 와이파이나 모바일 데이터로 다시 시도해 주세요.'); };
+  pcs.set(key, pc);
+  return pc;
+}
+function closeKey(key) { pcs.get(key)?.close(); pcs.delete(key); pendingIce.delete(key); }
+function closeIncoming(from) { closeKey(`${from}>${me.id}`); audios.get(from)?.remove(); audios.delete(from); meters.delete(from); }
+function closePeer(id) { closeIncoming(id); closeKey(`${me.id}>${id}`); }
+async function offerTo(id) {
+  const key = `${me.id}>${id}`; closeKey(key);
+  const pc = newPc(key, id);
+  micStream.getTracks().forEach(t => pc.addTrack(t, micStream));
+  await pc.setLocalDescription(await pc.createOffer());
+  send({ type: 'rtc', to: id, key, kind: 'offer', sdp: pc.localDescription });
+}
+async function onRtc(m) {
+  try {
+    if (m.kind === 'offer') {
+      closeKey(m.key);
+      const pc = newPc(m.key, m.from);
+      pc.ontrack = e => {
+        const stream = e.streams[0] || new MediaStream([e.track]);
+        let a = audios.get(m.from);
+        if (!a) { a = document.createElement('audio'); a.autoplay = true; a.playsInline = true; document.body.append(a); audios.set(m.from, a); }
+        a.srcObject = stream; a.play().catch(() => toast('🔈 화면을 한 번 누르면 상대 목소리가 들려요'));
+        meterFor(m.from, stream);
+      };
+      await pc.setRemoteDescription(m.sdp);
+      await pc.setLocalDescription(await pc.createAnswer());
+      send({ type: 'rtc', to: m.from, key: m.key, kind: 'answer', sdp: pc.localDescription });
+    } else if (m.kind === 'answer') {
+      await pcs.get(m.key)?.setRemoteDescription(m.sdp);
+    } else if (m.kind === 'ice') {
+      const pc = pcs.get(m.key);
+      if (pc?.remoteDescription) await pc.addIceCandidate(m.candidate);
+      else { const q = pendingIce.get(m.key) || []; q.push(m.candidate); pendingIce.set(m.key, q); return; }
+    }
+    const pc = pcs.get(m.key);
+    if (pc?.remoteDescription && pendingIce.has(m.key)) { for (const c of pendingIce.get(m.key)) await pc.addIceCandidate(c); pendingIce.delete(m.key); }
+  } catch (err) { console.warn('rtc', err); }
+}
+function micOff(notify = true) {
+  if (!micStream) return;
+  [...pcs.keys()].filter(k => k.startsWith(me.id + '>')).forEach(closeKey);
+  micStream.getTracks().forEach(t => t.stop()); micStream = null; meters.delete(me.id);
+  $('#micBtn').setAttribute('aria-pressed', 'false');
+  if (notify) { send({ type: 'mic', on: false }); toast('🎙️ 마이크를 껐어요'); }
+}
+$('#micBtn').onclick = async () => {
+  if (micStream) return micOff();
+  if (!navigator.mediaDevices?.getUserMedia) return toast('마이크는 HTTPS 주소나 localhost에서만 쓸 수 있어요');
+  await refreshRtcConfig();
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch { return toast('마이크 권한이 필요해요'); }
+  meterFor(me.id, micStream);
+  $('#micBtn').setAttribute('aria-pressed', 'true');
+  send({ type: 'mic', on: true });
+  members.forEach((_, id) => id !== me.id && offerTo(id));
+  toast('🎙️ 음성 대화를 시작했어요 · 이어폰을 권해요');
+};
+
+/* 받아쓰기 (말한 내용을 글로 올리기) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false;
+$('#sttBtn').onclick = () => {
+  if (!SR) return toast('이 브라우저는 받아쓰기를 지원하지 않아요 (크롬·사파리 권장)');
+  if (recOn) { recOn = false; rec?.stop(); return; }
+  rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true;
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { const text = r[0].transcript.trim(); if (text) postText(text, true); }
+      else interim += r[0].transcript;
+    }
+    $('#dict').textContent = interim ? '🗣️ ' + interim : '🗣️ 듣고 있어요…';
+  };
+  rec.onend = () => { if (recOn) { try { rec.start(); } catch {} } else { $('#dict').classList.remove('on'); $('#sttBtn').setAttribute('aria-pressed', 'false'); } };
+  rec.onerror = e => { if (e.error === 'not-allowed') { recOn = false; toast('마이크 권한이 필요해요'); } };
+  recOn = true; rec.start();
+  $('#dict').textContent = '🗣️ 듣고 있어요…'; $('#dict').classList.add('on');
+  $('#sttBtn').setAttribute('aria-pressed', 'true');
+};
+
+/* 읽어 주기 */
+let tts = false;
+$('#ttsBtn').onclick = e => { tts = !tts; e.currentTarget.setAttribute('aria-pressed', tts); toast(tts ? '🔊 다른 사람 메시지를 읽어 줄게요' : '🔊 읽어 주기를 껐어요'); };
+function speak(e) {
+  if (!tts || !('speechSynthesis' in window) || e.type !== 'chat') return;
+  const u = new SpeechSynthesisUtterance(`${e.name}. ${e.text}`); u.lang = 'ko-KR'; u.rate = 1.05; speechSynthesis.speak(u);
+}
+
+/* 리액션 */
+$$('[data-emoji]').forEach(b => b.onclick = () => { react(me.id, b.dataset.emoji); send({ type: 'react', emoji: b.dataset.emoji }); });
+
+/* ───────── 인증샷 ───────── */
+$('#shotBtn').onclick = () => {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, W = src.width, H = src.height, foot = Math.round(Math.max(110, H * 0.15));
+  const out = document.createElement('canvas'); out.width = W; out.height = H + foot;
+  const c = out.getContext('2d');
+  c.fillStyle = '#130f20'; c.fillRect(0, 0, W, H);
+  hole.updateMatrixWorld();
+  const pts = [[-SW / 2, -SH / 2], [SW / 2, -SH / 2], [SW / 2, SH / 2], [-SW / 2, SH / 2]]
+    .map(([x, y]) => new THREE.Vector3(x, y, 0).applyMatrix4(hole.matrixWorld).project(camera))
+    .map(v => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]);
+  const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+  const vidTitle = video ? titleOf(video.id) : '';
+  if (video && thumbOk) c.drawImage(thumb, x0, y0, x1 - x0, y1 - y0);
+  else {
+    const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#3a2a58'); g.addColorStop(1, '#14101f');
+    c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    c.fillStyle = '#f3eefc'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `700 ${Math.round((y1 - y0) / 9)}px ${FONT}`; c.fillText(vidTitle || '같이 보는 방', (x0 + x1) / 2, (y0 + y1) / 2);
+  }
+  c.drawImage(src, 0, 0);
+  const s = foot / 110;
+  c.fillStyle = '#16131f'; c.fillRect(0, H, W, foot);
+  c.fillStyle = '#ffb86b'; c.fillRect(0, H, W, 4 * s);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#f3eefc'; c.font = `800 ${Math.round(28 * s)}px ${FONT}`;
+  let line1 = vidTitle ? `📺 ${vidTitle}` : '📺 같이 보는 방';
+  while (c.measureText(line1).width > W - 48 * s && line1.length > 4) line1 = line1.slice(0, -2) + '…';
+  c.fillText(line1, 24 * s, H + 46 * s);
+  const names = [...members.values()].map(m => m.info.name).join(' · ');
+  c.fillStyle = '#a89cc0'; c.font = `500 ${Math.round(20 * s)}px ${FONT}`;
+  c.fillText(`${names}  |  ${new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}`, 24 * s, H + 82 * s);
+  c.textAlign = 'right'; c.fillStyle = '#ffb86b'; c.font = `700 ${Math.round(18 * s)}px ${FONT}`;
+  c.fillText('같이 보는 방 · ourfuture studio', W - 24 * s, H + 82 * s);
+  const url = out.toDataURL('image/png');
+  $('#shotImg').src = url; $('#shotSave').href = url;
+  $('#shotNote').textContent = video && !thumbOk ? '영상 화면은 저작권·보안 때문에 직접 찍히지 않아서 제목으로 대신했어요.' : video ? '영상 자리는 유튜브 썸네일로 채웠어요.' : '';
+  $('#shotModal').classList.add('on');
+};
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'));
+$$('.modal').forEach(m => m.onclick = e => { if (e.target === m) m.classList.remove('on'); });
+
+/* 초대 */
+$('#inviteBtn').onclick = async () => {
+  const key = activeInviteKey || inviteKeys.get(roomName);
+  if (!key) { toast('이 방의 원래 초대 링크가 필요해요. 초대한 친구에게 링크를 다시 받아 주세요.'); return; }
+  const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomName)}#key=${encodeURIComponent(key)}`;
+  $('#inviteUrl').textContent = url; $('#qr').innerHTML = '';
+  if (window.QRCode) new QRCode($('#qr'), { text: url, width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+  $('#copyBtn').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('초대 주소를 복사했어요'); } catch { toast('주소를 길게 눌러 복사해 주세요.'); } };
+  $('#inviteModal').classList.add('on');
+};
+
+/* ───────── 입장 ───────── */
+$('#jColors').innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" data-color="${c}" aria-label="색 ${c}"></button>`).join('');
+const pickColor = c => { me.color = c; $$('#jColors button').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === c)); };
+$$('#jColors button').forEach(b => b.onclick = () => pickColor(b.dataset.color));
+pickColor(store.get('wp-color') || COLORS[Math.floor(Math.random() * COLORS.length)]);
+$('#jCharacters').innerHTML = CHARACTERS.map(c => `<button type="button" data-character="${c.id}" aria-label="${c.name} 캐릭터"><span aria-hidden="true">${c.emoji}</span>${c.name}</button>`).join('');
+function pickCharacter(id) { me.character = CHARACTERS.some(c => c.id === id) ? id : 'person'; $$('#jCharacters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.character === me.character))); }
+$$('#jCharacters button').forEach(b => b.onclick = () => pickCharacter(b.dataset.character));
+pickCharacter(store.get('wp-character'));
+$('#jName').value = store.get('wp-name') || '';
+$('#jRoom').value = roomName;
+
+/* 방 목록 */
+const ROOM_ICON = n => /음악|노래|music/i.test(n) ? '🎵' : /명상|요가|쉼/.test(n) ? '🧘' : /공부|study/i.test(n) ? '📚' : /게임|game/i.test(n) ? '🎮' : /영화|movie/i.test(n) ? '🍿' : '🛋️';
+const cleanRoom = s => String(s || '').replace(/[^0-9A-Za-z가-힣_-]/g, '').slice(0, 30);
+let roomTimer = null, roomsLoading = null;
+function loadRooms() {
+  if (roomsLoading) return roomsLoading;
+  roomsLoading = renderRooms().finally(() => { roomsLoading = null; });
+  return roomsLoading;
+}
+async function renderRooms() {
+  let rooms = [];
+  try { rooms = (await apiJson('/api/rooms')).rooms || []; } catch { $('#jRooms').innerHTML = '<p class="help">방 목록에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.</p>'; return; }
+  const want = cleanRoom($('#jRoom').value);
+  $('#jRooms').innerHTML = rooms.map(r => {
+    const full = r.count >= r.seats;
+    const sub = r.count ? `${r.people.join(', ')}${r.playing ? ' · 📺 ' + r.playing : ''}` : r.last ? `최근 ${new Date(r.last * 1000).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${hhmm(r.last)}` : '비어 있어요';
+    return `<button type="button" class="room" data-room="${esc(r.name)}" aria-pressed="${r.name === want}" ${full ? 'disabled title="자리가 꽉 찼어요"' : ''}>
+      <span class="ico">${ROOM_ICON(r.name)}</span><span><b>${esc(r.name)}</b><small>${esc(sub)}</small></span>
+      <span class="cnt ${r.count ? 'live' : ''}">${r.count ? '● ' : ''}${r.count}/${r.seats}</span></button>`;
+  }).join('') || '<p class="help">아직 참여한 방이 없어요. 초대 링크로 들어오거나 새 방을 만들어 주세요.</p>';
+}
+$('#jRooms').addEventListener('click', e => {
+  const b = e.target.closest('[data-room]'); if (!b) return;
+  $('#jRoom').value = b.dataset.room;
+  $$('#jRooms .room').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#jRoom').addEventListener('input', () => { const v = cleanRoom($('#jRoom').value); $$('#jRooms .room').forEach(x => x.setAttribute('aria-pressed', x.dataset.room === v)); });
+$$('#jIdeas [data-idea]').forEach(b => b.onclick = () => { $('#jRoom').value = b.dataset.idea; $('#jRoom').dispatchEvent(new Event('input')); });
+function showJoin(message = '') {
+  $('#join').style.display = '';
+  $('#joinError').textContent = message; $('#joinError').hidden = !message;
+  loadRooms(); clearInterval(roomTimer); roomTimer = setInterval(() => { if (!document.hidden) loadRooms(); }, 4000);
+}
+
+/* 방 나가기 (방 바꾸기) */
+function leaveRoom() {
+  if (es) { navigator.sendBeacon?.('/api/send', JSON.stringify({ type: 'bye', room: roomName, from: me.id })); es.close(); es = null; }
+  micOff(false);
+  [...pcs.keys()].forEach(closeKey); audios.forEach(a => a.remove()); audios.clear(); meters.clear();
+  if (recOn) { recOn = false; rec?.stop(); }
+  for (const id of [...members.keys()]) removeAvatar(id);
+  logAll = []; titles = {}; renderAllLogs(); renderPeople();
+  video = null;
+  resetPlaybackControls();
+  $('#playerError').hidden = true;
+  if (playerReady) player.stopVideo();
+  $('#placeholder').style.display = '';
+}
+$('#leaveBtn').onclick = () => { leaveRoom(); showJoin(); };
+addEventListener('pagehide', () => { if (es) navigator.sendBeacon?.('/api/send', JSON.stringify({ type: 'bye', room: roomName, from: me.id })); });
+showJoin();
+
+let joining = false;
+$('#joinForm').onsubmit = async e => {
+  e.preventDefault(); if (joining) return;
+  joining = true; const button = $('#joinForm .go'); button.disabled = true; button.textContent = '들어가는 중…';
+  $('#joinError').hidden = true; clearInterval(roomTimer);
+  const requestedRoom = cleanRoom($('#jRoom').value) || 'lounge';
+  me.name = $('#jName').value.trim().slice(0, 16) || '손님';
+  const key = inviteFor(requestedRoom);
+  // A tap unlocks playback for later incoming WebRTC audio.
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume().catch(() => {}); } catch {}
+  try {
+    if (roomsLoading) await roomsLoading;
+    const joined = await apiJson('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: requestedRoom, id: me.id, name: me.name, color: me.color, character: me.character, ...(key ? { key } : {}) }) });
+    if (!joined?.you || !Array.isArray(joined.members)) throw new Error('방 정보를 불러오지 못했어요. 다시 시도해 주세요.');
+    roomName = requestedRoom; Object.assign(me, joined.you); clearInterval(roomTimer);
+    activeInviteKey = joined.inviteKey || key || null;
+    if (activeInviteKey) inviteKeys.set(roomName, activeInviteKey);
+    store.set('wp-name', me.name); store.set('wp-color', me.color); store.set('wp-room', roomName);
+    store.set('wp-character', me.character);
+    history.replaceState(null, '', '?room=' + encodeURIComponent(roomName) + (activeInviteKey ? '#key=' + encodeURIComponent(activeInviteKey) : ''));
+    $('#roomName').textContent = roomName;
+    await refreshRtcConfig();
+    $('#join').style.display = 'none'; resize(); connect(joined);
+  } catch (error) {
+    showJoin(error.message || '입장하지 못했어요. 초대 링크와 방 이름을 확인해 주세요.');
+  } finally { joining = false; button.disabled = false; button.textContent = '입장하기'; }
+};
+
+addEventListener('beforeunload', () => es?.close());
+document.fonts?.ready.then(() => {});
+resize();
+loop();
+</script>
+</body>
+</html>
+

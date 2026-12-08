@@ -1,0 +1,1 @@
+ALTER TABLE members ADD COLUMN character TEXT NOT NULL DEFAULT 'person';
