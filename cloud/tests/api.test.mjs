@@ -52,16 +52,19 @@ test('an owner can change appearance on rejoin without changing seats or another
  }finally{db.close();}
 });
 
-test('the character migration preserves existing members, room data and chat history',()=>{
+test('the character and deletion migrations preserve existing rooms, members and chat history',()=>{
  const sql=new DatabaseSync(':memory:');try{
   sql.exec('PRAGMA foreign_keys=ON');sql.exec(readFileSync(new URL('../drizzle/0000_watch_party.sql',import.meta.url),'utf8'));
   sql.prepare('INSERT INTO rooms(name,key_hash,creator_session,created_at) VALUES(?,?,?,?)').run('legacy-room','test-key-hash','legacy-session',start);
   sql.prepare('INSERT INTO members(room,id,session_hash,name,color,seat,mic,last_seen) VALUES(?,?,?,?,?,?,?,?)').run('legacy-room','legacy-member','legacy-session','기존 참가자','#ffb86b',3,1,start);
   const entry=JSON.stringify({type:'chat',text:'기존 대화 기록'});sql.prepare('INSERT INTO logs(room,message,ts) VALUES(?,?,?)').run('legacy-room',entry,start);
   sql.exec(readFileSync(new URL('../drizzle/0001_member_character.sql',import.meta.url),'utf8'));
+  sql.exec(readFileSync(new URL('../drizzle/0002_room_deletion.sql',import.meta.url),'utf8'));
   const member=sql.prepare('SELECT * FROM members WHERE room=? AND id=?').get('legacy-room','legacy-member');
   assert.equal(member.character,'person');assert.equal(member.name,'기존 참가자');assert.equal(member.seat,3);assert.equal(member.mic,1);assert.equal(member.last_seen,start);
   assert.equal(sql.prepare('SELECT key_hash FROM rooms WHERE name=?').get('legacy-room').key_hash,'test-key-hash');
+  assert.equal(sql.prepare('SELECT creator_key_hash FROM rooms WHERE name=?').get('legacy-room').creator_key_hash,null);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM deleted_rooms').get().n,0);
   assert.equal(sql.prepare('SELECT message FROM logs WHERE room=?').get('legacy-room').message,entry);
  }finally{sql.close();}
 });

@@ -1,1 +1,1 @@
-{"version":"7","dialect":"sqlite","entries":[{"idx":0,"version":"6","when":1795737600000,"tag":"0000_watch_party","breakpoints":true},{"idx":1,"version":"6","when":1795746600000,"tag":"0001_member_character","breakpoints":true}]}
+{"version":"7","dialect":"sqlite","entries":[{"idx":0,"version":"6","when":1795737600000,"tag":"0000_watch_party","breakpoints":true},{"idx":1,"version":"6","when":1795746600000,"tag":"0001_member_character","breakpoints":true},{"idx":2,"version":"6","when":1797033600000,"tag":"0002_room_deletion","breakpoints":true}]}
